@@ -123,17 +123,17 @@ export function SlideStage({
 
   return (
     <div className={`relative flex min-h-screen flex-col ${themeTokens.stageChrome}`}>
-      <header className="flex items-center justify-between gap-4 px-4 py-3 text-sm opacity-70">
-        <p className="truncate font-medium opacity-100">{title}</p>
-        <p aria-live="polite">
-          {safeIndex + 1} / {total}
+      <header className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+        <p className="truncate font-medium text-paper/90">{title}</p>
+        <p aria-live="polite" className="font-mono text-xs text-muted tabular-nums">
+          {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </p>
       </header>
 
       <div className="flex flex-1 items-center justify-center px-3 pb-3 sm:px-6 sm:pb-6">
         <div
           ref={stageRef}
-          className="relative w-full max-w-[1280px] overflow-hidden rounded-sm bg-black shadow-[0_20px_80px_rgba(0,0,0,0.45)]"
+          className="relative w-full max-w-[1280px] overflow-hidden rounded-lg border border-hairline bg-black"
           style={{ aspectRatio: aspectRatioValue(aspect) }}
           data-testid="slide-stage"
           onMouseMove={(event) => {
@@ -168,7 +168,7 @@ export function SlideStage({
             type="button"
             onClick={goPrev}
             disabled={safeIndex === 0}
-            className="rounded-md border border-current/20 px-3 py-2 text-sm transition hover:bg-black/10 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-md border border-hairline bg-ink-raised/40 px-3 py-2 text-sm transition-colors hover:bg-ink-raised disabled:cursor-not-allowed disabled:opacity-40"
           >
             Назад
           </button>
@@ -176,38 +176,40 @@ export function SlideStage({
             type="button"
             onClick={goNext}
             disabled={safeIndex >= total - 1}
-            className="rounded-md border border-current/20 px-3 py-2 text-sm transition hover:bg-black/10 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-md border border-hairline bg-ink-raised/40 px-3 py-2 text-sm transition-colors hover:bg-ink-raised disabled:cursor-not-allowed disabled:opacity-40"
           >
             Далее
           </button>
           <button
             type="button"
             onClick={() => setOverviewOpen(true)}
-            className="rounded-md border border-current/20 px-3 py-2 text-sm transition hover:bg-black/10"
+            className="rounded-md border border-hairline bg-ink-raised/40 px-3 py-2 text-sm transition-colors hover:bg-ink-raised"
           >
-            Обзор (O)
+            Обзор
+            <span className="ml-1.5 font-mono text-xs text-muted">O</span>
           </button>
           <button
             type="button"
             aria-pressed={laserArmed}
             onClick={() => setLaserArmed((value) => !value)}
-            className={`rounded-md border px-3 py-2 text-sm transition ${
+            className={`rounded-md border px-3 py-2 text-sm transition-colors ${
               laserArmed
-                ? 'border-red-500/50 bg-red-500/15 text-red-400'
-                : 'border-current/20 hover:bg-black/10'
+                ? 'border-red-500/40 bg-red-500/10 text-red-400'
+                : 'border-hairline bg-ink-raised/40 hover:bg-ink-raised'
             }`}
           >
-            Лазер (L)
+            Лазер
+            <span className="ml-1.5 font-mono text-xs opacity-70">L</span>
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => void toggleFullscreen()}
-          className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white transition hover:brightness-110"
+          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent/90"
         >
-          {isFullscreen ? 'Выйти из полного экрана' : 'Полный экран'}
-          <span className="ml-2 text-white/70">(F)</span>
+          {isFullscreen ? 'Свернуть' : 'Полный экран'}
+          <span className="ml-1.5 font-mono text-xs opacity-70">F</span>
         </button>
       </footer>
 
@@ -248,8 +250,8 @@ export function SlideStage({
                     <div className="h-[300%] w-[300%]">{slide.content}</div>
                   </div>
                 </div>
-                <div className="bg-white/5 px-3 py-2 text-sm text-white/80">
-                  Слайд {slideIndex + 1}
+                <div className="bg-white/5 px-3 py-2 font-mono text-xs text-white/70">
+                  {String(slideIndex + 1).padStart(2, '0')}
                 </div>
               </button>
             ))}

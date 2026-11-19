@@ -4,15 +4,16 @@ import { describe, expect, it } from 'vitest'
 import { CatalogPage } from './CatalogPage'
 
 describe('CatalogPage', () => {
-  it('shows presentation titles and dates', () => {
+  it('shows presentation titles and dates in the cue sheet', () => {
     render(
       <MemoryRouter>
         <CatalogPage />
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: 'Презентации' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Колоды/i })).toBeInTheDocument()
     expect(screen.getByText('Добро пожаловать в Deck')).toBeInTheDocument()
     expect(screen.getByText(/2026/)).toBeInTheDocument()
+    expect(screen.getByText('01')).toBeInTheDocument()
   })
 })

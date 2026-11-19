@@ -14,20 +14,19 @@ export const welcomeDeck: DeckDefinition = {
     {
       id: 'title',
       content: (
-        <SlideShell theme={theme} eyebrow="deck.kpit.pw" title="Презентации для вуза без PowerPoint">
-          <p>Открой каталог, выбери колоду, нажми «Полный экран» — и показывай.</p>
+        <SlideShell theme={theme} eyebrow="deck.kpit.pw" title="Колоды для вузовского проектора">
+          <p>Открой очередь, выбери колоду, выйди в полный экран — и показывай.</p>
         </SlideShell>
       ),
     },
     {
       id: 'controls',
       content: (
-        <SlideShell theme={theme} title="Управление">
+        <SlideShell theme={theme} title="Управление со сцены">
           <ul className="space-y-3">
-            <li>← / → или пробел — листать слайды</li>
+            <li>Стрелки или пробел — следующий слайд</li>
             <li>F — полный экран · O — обзор · L — лазер</li>
             <li>Зажми мышь на слайде — указка</li>
-            <li>Esc — закрыть обзор / выйти из полного экрана</li>
           </ul>
         </SlideShell>
       ),
@@ -35,10 +34,10 @@ export const welcomeDeck: DeckDefinition = {
     {
       id: 'format',
       content: (
-        <SlideShell theme={theme} title="Формат 16:9 и темы">
+        <SlideShell theme={theme} title="Сцена 16:9">
           <p>
-            Сцена держит проекторный формат. У каждой колоды может быть тема: dark academic, light
-            seminar или code demo.
+            Кадр держит формат проектора. Тема колоды задаёт свет: dark academic, light seminar или
+            code demo.
           </p>
         </SlideShell>
       ),
@@ -46,10 +45,10 @@ export const welcomeDeck: DeckDefinition = {
     {
       id: 'next',
       content: (
-        <SlideShell theme={theme} title="Дальше">
+        <SlideShell theme={theme} title="Ссылка на слайд">
           <p>
-            Ссылка на слайд: <code className="text-accent-soft">/p/welcome?s=2</code>. Сайт можно
-            открыть офлайн после первого визита.
+            Открой любой кадр напрямую: <code className="text-accent">/p/welcome?s=2</code>. После
+            первого визита сайт работает и офлайн.
           </p>
         </SlideShell>
       ),

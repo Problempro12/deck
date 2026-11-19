@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -24,11 +24,12 @@ describe('SlideStage', () => {
     render(<Harness />)
 
     expect(screen.getByText('Слайд один')).toBeInTheDocument()
-    expect(screen.getByText('1 / 2')).toBeInTheDocument()
+    expect(screen.getByText('01 / 02')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Далее' }))
     expect(screen.getByText('Слайд два')).toBeInTheDocument()
-    expect(screen.getByText('2 / 2')).toBeInTheDocument()
+    expect(screen.getByText('02 / 02')).toBeInTheDocument()
+
 
     await user.click(screen.getByRole('button', { name: 'Назад' }))
     expect(screen.getByText('Слайд один')).toBeInTheDocument()
@@ -60,9 +61,10 @@ describe('SlideStage', () => {
     render(<Harness />)
 
     await user.keyboard('o')
-    expect(screen.getByTestId('overview-grid')).toBeInTheDocument()
+    const overview = screen.getByTestId('overview-grid')
+    expect(overview).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /Слайд 2/i }))
+    await user.click(within(overview).getAllByRole('button')[2])
     expect(screen.queryByTestId('overview-grid')).not.toBeInTheDocument()
     expect(screen.getByText('Слайд два')).toBeInTheDocument()
   })

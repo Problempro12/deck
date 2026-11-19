@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('App', () => {
-  it('renders catalog heading on home', () => {
+  it('renders catalog brand heading on home', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <App />
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: 'Презентации' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Колоды/i })).toBeInTheDocument()
   })
 })

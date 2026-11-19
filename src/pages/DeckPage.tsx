@@ -56,9 +56,9 @@ export function DeckPage() {
     <div className="relative">
       <Link
         to="/"
-        className="absolute top-3 left-4 z-10 rounded-md bg-black/40 px-2 py-1 text-xs text-white/80 backdrop-blur hover:bg-black/60"
+        className="absolute top-3 left-4 z-10 rounded-md border border-hairline bg-ink-card/90 px-2.5 py-1 font-mono text-xs text-paper-dim transition-colors hover:text-paper"
       >
-        ← Каталог
+        ← Очередь
       </Link>
       <SlideStage
         title={deck.title}

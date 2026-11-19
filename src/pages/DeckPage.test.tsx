@@ -14,8 +14,8 @@ describe('DeckPage deep-link', () => {
       </MemoryRouter>,
     )
 
-    expect(await screen.findByText('Управление')).toBeInTheDocument()
-    expect(screen.getByText('2 / 4')).toBeInTheDocument()
+    expect(await screen.findByText('Управление со сцены')).toBeInTheDocument()
+    expect(screen.getByText(/02\s*\/\s*04/)).toBeInTheDocument()
   })
 
   it('updates ?s= when navigating', async () => {
@@ -29,6 +29,8 @@ describe('DeckPage deep-link', () => {
     )
 
     await user.click(await screen.findByRole('button', { name: 'Далее' }))
-    expect(screen.getByText('2 / 4')).toBeInTheDocument()
+    expect(screen.getByText(/02\s*\/\s*04/)).toBeInTheDocument()
   })
 })
+
+

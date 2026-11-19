@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Deck">
-  <rect width="64" height="64" rx="14" fill="#12141a"/>
-  <rect x="12" y="16" width="40" height="24" rx="3" fill="#f3efe6"/>
-  <rect x="12" y="44" width="18" height="4" rx="2" fill="#c45c26"/>
-  <rect x="34" y="44" width="18" height="4" rx="2" fill="#f0d5c4"/>
+  <rect width="64" height="64" rx="12" fill="#0b0d14"/>
+  <rect x="10" y="18" width="44" height="25" rx="3" fill="none" stroke="#eef0f5" stroke-width="2"/>
+  <rect x="14" y="22" width="36" height="17" rx="1.5" fill="#11141c"/>
+  <rect x="10" y="48" width="14" height="3" rx="1.5" fill="#e2b13c"/>
 </svg>
