@@ -8,6 +8,12 @@ describe('getDeck', () => {
     expect(deck?.slides.length).toBeGreaterThan(0)
   })
 
+  it('returns the computer jargon deck', () => {
+    const deck = getDeck('kompyuternyy-zhargon')
+    expect(deck?.title).toBe('Компьютерный жаргон')
+    expect(deck?.slides.length).toBeGreaterThanOrEqual(10)
+  })
+
   it('returns undefined for unknown slug', () => {
     expect(getDeck('no-such-deck')).toBeUndefined()
   })

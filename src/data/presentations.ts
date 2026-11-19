@@ -2,6 +2,14 @@ import type { PresentationMeta } from '../types'
 
 const presentations: PresentationMeta[] = [
   {
+    slug: 'kompyuternyy-zhargon',
+    title: 'Компьютерный жаргон',
+    date: '2026-11-20',
+    aspect: '16:9',
+    theme: 'dark-academic',
+    description: 'Русский язык как государственный · Кочергин А. С. · ММ-26-1',
+  },
+  {
     slug: 'welcome',
     title: 'Добро пожаловать в Deck',
     date: '2026-11-19',
