@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { SlideStage } from '../components/SlideStage'
 import { getDeck } from '../decks/registry'
 import { parseSlideParam, toSlideParam } from '../lib/slideIndex'
+import { deckHasNotes } from '../types'
 import { NotFoundPage } from './NotFoundPage'
 
 export function DeckPage() {
@@ -52,14 +53,26 @@ export function DeckPage() {
     return <NotFoundPage />
   }
 
+  const notesHref = `/p/${deck.slug}/notes?s=${toSlideParam(index)}`
+
   return (
     <div className="relative">
-      <Link
-        to="/"
-        className="absolute top-3 left-4 z-10 rounded-md border border-hairline bg-ink-card/90 px-2.5 py-1 font-mono text-xs text-paper-dim transition-colors hover:text-paper"
-      >
-        ← Очередь
-      </Link>
+      <div className="absolute top-3 right-4 left-4 z-10 flex items-center justify-between gap-2">
+        <Link
+          to="/"
+          className="rounded-md border border-hairline bg-ink-card/90 px-2.5 py-1 font-mono text-xs text-paper-dim transition-colors hover:text-paper"
+        >
+          ← Очередь
+        </Link>
+        {deckHasNotes(deck) ? (
+          <Link
+            to={notesHref}
+            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-ink transition-colors hover:bg-accent/90"
+          >
+            Доклад на телефон
+          </Link>
+        ) : null}
+      </div>
       <SlideStage
         title={deck.title}
         slides={deck.slides}

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { SlideShell } from '../../components/SlideShell'
 import type { DeckDefinition } from '../../types'
+import { jargonTalk } from './talk'
 import {
   ClarityChart,
   MotivesChart,
@@ -10,6 +11,11 @@ import {
   TypesIcons,
   VennLike,
 } from './visuals'
+
+function speak(id: string) {
+  const entry = jargonTalk[id]
+  return entry ? { noteTitle: entry.title, notes: entry.notes } : {}
+}
 
 const theme = 'dark-academic' as const
 
@@ -53,6 +59,7 @@ export const jargonDeck: DeckDefinition = {
   slides: [
     {
       id: 'title',
+      ...speak('title'),
       content: (
         <Frame>
           <div className="grid h-full grid-cols-1 items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
@@ -81,6 +88,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'plan',
+      ...speak('plan'),
       content: (
         <SlideShell theme={theme} title="План выступления">
           <div className="grid h-full grid-cols-1 gap-4 sm:grid-cols-2">
@@ -102,6 +110,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'definition',
+      ...speak('definition'),
       content: (
         <SlideShell theme={theme} title="Что такое жаргон">
           <div className="grid h-full gap-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -125,6 +134,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'vs-slang',
+      ...speak('vs-slang'),
       content: (
         <SlideShell theme={theme} title="Жаргон, сленг, арго">
           <div className="grid h-full gap-6 lg:grid-cols-2">
@@ -143,6 +153,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'why-state',
+      ...speak('why-state'),
       content: (
         <SlideShell theme={theme} title="Связь с государственным языком">
           <Bullets
@@ -159,6 +170,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'sources',
+      ...speak('sources'),
       content: (
         <SlideShell theme={theme} title="Откуда берётся компьютерный жаргон">
           <div className="flex h-full flex-col gap-6">
@@ -179,6 +191,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'types',
+      ...speak('types'),
       content: (
         <SlideShell theme={theme} title="Типы единиц в речи">
           <div className="grid h-full gap-6 lg:grid-cols-2">
@@ -197,6 +210,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'examples',
+      ...speak('examples'),
       content: (
         <SlideShell theme={theme} title="Словарь: жаргон → понятный русский">
           <div className="space-y-1">
@@ -213,6 +227,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'functions',
+      ...speak('functions'),
       content: (
         <SlideShell theme={theme} title="Зачем жаргон нужен специалистам">
           <div className="grid h-full gap-6 lg:grid-cols-2">
@@ -233,6 +248,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'risks',
+      ...speak('risks'),
       content: (
         <SlideShell theme={theme} title="Риски для понимания и нормы">
           <div className="grid h-full gap-6 lg:grid-cols-2">
@@ -253,6 +269,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'norm',
+      ...speak('norm'),
       content: (
         <SlideShell theme={theme} title="Когда уместно, а когда нет">
           <div className="flex h-full flex-col gap-6">
@@ -283,6 +300,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'practice',
+      ...speak('practice'),
       content: (
         <SlideShell theme={theme} title="Практические правила">
           <div className="grid h-full gap-4 sm:grid-cols-2">
@@ -303,6 +321,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'conclusion',
+      ...speak('conclusion'),
       content: (
         <SlideShell theme={theme} title="Выводы">
           <Bullets
@@ -319,6 +338,7 @@ export const jargonDeck: DeckDefinition = {
     },
     {
       id: 'thanks',
+      ...speak('thanks'),
       content: (
         <Frame className="justify-between">
           <div>

@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { StageMark } from '../components/StageMark'
 import { formatPresentationDate, listPresentations } from '../data/presentations'
+import { getDeck } from '../decks/registry'
 import { getTheme } from '../lib/themes'
+import { deckHasNotes } from '../types'
 
 export function CatalogPage() {
   const presentations = listPresentations()
@@ -26,7 +28,7 @@ export function CatalogPage() {
               <span className="block text-paper-dim">для проектора</span>
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-paper-dim sm:text-lg">
-              HTML-презентации под вузовскую аудиторию: полноэкран, 16:9, без PowerPoint.
+              На компьютере — слайды в полный экран. На телефоне — доклад к колоде, параллельно.
             </p>
           </div>
 
@@ -50,34 +52,48 @@ export function CatalogPage() {
             </p>
           ) : (
             <ul>
-              {presentations.map((item, i) => (
-                <li key={item.slug} className="border-b border-hairline">
-                  <Link
-                    to={`/p/${item.slug}?s=1`}
-                    className="group grid grid-cols-[3rem_minmax(0,1fr)_auto] items-baseline gap-x-4 py-5 transition-colors hover:bg-ink-raised/60 sm:grid-cols-[4rem_minmax(0,1fr)_10rem] sm:gap-x-6"
-                  >
-                    <span className="font-mono text-sm text-accent tabular-nums">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-lg font-medium text-paper transition-colors group-hover:text-accent sm:text-xl">
-                        {item.title}
+              {presentations.map((item, i) => {
+                const deck = getDeck(item.slug)
+                const hasNotes = deck ? deckHasNotes(deck) : false
+
+                return (
+                  <li key={item.slug} className="border-b border-hairline">
+                    <div className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 py-5 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:gap-x-6">
+                      <span className="font-mono text-sm text-accent tabular-nums">
+                        {String(i + 1).padStart(2, '0')}
                       </span>
-                      {item.theme ? (
-                        <span className="mt-1 block text-sm text-muted">
-                          {getTheme(item.theme).label}
-                        </span>
-                      ) : null}
-                    </span>
-                    <time
-                      dateTime={item.date}
-                      className="font-mono text-xs text-muted sm:text-right sm:text-sm"
-                    >
-                      {formatPresentationDate(item.date)}
-                    </time>
-                  </Link>
-                </li>
-              ))}
+                      <div className="min-w-0">
+                        <Link
+                          to={`/p/${item.slug}?s=1`}
+                          className="block truncate text-lg font-medium text-paper transition-colors hover:text-accent sm:text-xl"
+                        >
+                          {item.title}
+                        </Link>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                          {item.theme ? <span>{getTheme(item.theme).label}</span> : null}
+                          <time dateTime={item.date}>{formatPresentationDate(item.date)}</time>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center">
+                        <Link
+                          to={`/p/${item.slug}?s=1`}
+                          className="rounded-md border border-hairline px-3 py-2 text-sm transition-colors hover:bg-ink-raised"
+                        >
+                          Слайды
+                        </Link>
+                        {hasNotes ? (
+                          <Link
+                            to={`/p/${item.slug}/notes?s=1`}
+                            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent/90"
+                          >
+                            Доклад
+                          </Link>
+                        ) : null}
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </section>

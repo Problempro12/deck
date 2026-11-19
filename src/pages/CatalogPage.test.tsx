@@ -16,6 +16,11 @@ describe('CatalogPage', () => {
     expect(screen.getByText('Добро пожаловать в Deck')).toBeInTheDocument()
     expect(screen.getAllByText(/2026/).length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText('01')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Доклад' })).toHaveAttribute(
+      'href',
+      '/p/kompyuternyy-zhargon/notes?s=1',
+    )
   })
 })
+
 

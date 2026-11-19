@@ -15,8 +15,16 @@ export type PresentationMeta = {
 export type Slide = {
   id: string
   content: ReactNode
+  /** Текст доклада для телефона (speaker notes) */
+  notes?: string
+  /** Короткий заголовок слайда в докладнике */
+  noteTitle?: string
 }
 
 export type DeckDefinition = PresentationMeta & {
   slides: Slide[]
+}
+
+export function deckHasNotes(deck: DeckDefinition): boolean {
+  return deck.slides.some((slide) => Boolean(slide.notes?.trim()))
 }

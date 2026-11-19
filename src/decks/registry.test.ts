@@ -8,11 +8,13 @@ describe('getDeck', () => {
     expect(deck?.slides.length).toBeGreaterThan(0)
   })
 
-  it('returns the computer jargon deck', () => {
+  it('returns the computer jargon deck with speaker notes', () => {
     const deck = getDeck('kompyuternyy-zhargon')
     expect(deck?.title).toBe('Компьютерный жаргон')
     expect(deck?.slides.length).toBeGreaterThanOrEqual(10)
+    expect(deck?.slides[0]?.notes).toMatch(/Кочергин/)
   })
+
 
   it('returns undefined for unknown slug', () => {
     expect(getDeck('no-such-deck')).toBeUndefined()
