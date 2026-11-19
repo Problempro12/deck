@@ -1,43 +1,20 @@
-import type { ReactNode } from 'react'
+import { SlideShell } from '../../components/SlideShell'
 import type { DeckDefinition } from '../../types'
 
-function SlideShell({
-  eyebrow,
-  title,
-  children,
-}: {
-  eyebrow?: string
-  title: string
-  children?: ReactNode
-}) {
-  return (
-    <div className="flex h-full flex-col justify-between bg-[#14161c] px-14 py-12 text-white">
-      <div>
-        {eyebrow ? (
-          <p className="mb-4 text-sm font-medium tracking-[0.18em] text-[#f0d5c4] uppercase">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="font-display max-w-4xl text-5xl leading-tight font-medium tracking-tight sm:text-6xl">
-          {title}
-        </h1>
-      </div>
-      {children ? <div className="max-w-3xl text-xl leading-relaxed text-white/75">{children}</div> : null}
-    </div>
-  )
-}
+const theme = 'dark-academic' as const
 
 export const welcomeDeck: DeckDefinition = {
   slug: 'welcome',
   title: 'Добро пожаловать в Deck',
   date: '2026-11-19',
   aspect: '16:9',
-  description: 'Демо-колода: полноэкран, навигация, формат 16:9',
+  theme,
+  description: 'Демо-колода: полноэкран, лазер, обзор слайдов, офлайн',
   slides: [
     {
       id: 'title',
       content: (
-        <SlideShell eyebrow="deck.kpit.pw" title="Презентации для вуза без PowerPoint">
+        <SlideShell theme={theme} eyebrow="deck.kpit.pw" title="Презентации для вуза без PowerPoint">
           <p>Открой каталог, выбери колоду, нажми «Полный экран» — и показывай.</p>
         </SlideShell>
       ),
@@ -45,11 +22,12 @@ export const welcomeDeck: DeckDefinition = {
     {
       id: 'controls',
       content: (
-        <SlideShell title="Управление">
+        <SlideShell theme={theme} title="Управление">
           <ul className="space-y-3">
             <li>← / → или пробел — листать слайды</li>
-            <li>F — полный экран</li>
-            <li>Esc — выйти из полного экрана</li>
+            <li>F — полный экран · O — обзор · L — лазер</li>
+            <li>Зажми мышь на слайде — указка</li>
+            <li>Esc — закрыть обзор / выйти из полного экрана</li>
           </ul>
         </SlideShell>
       ),
@@ -57,10 +35,10 @@ export const welcomeDeck: DeckDefinition = {
     {
       id: 'format',
       content: (
-        <SlideShell title="Формат 16:9">
+        <SlideShell theme={theme} title="Формат 16:9 и темы">
           <p>
-            Сцена держит классическое соотношение сторон проектора. На других экранах — аккуратный
-            letterbox, без обрезки.
+            Сцена держит проекторный формат. У каждой колоды может быть тема: dark academic, light
+            seminar или code demo.
           </p>
         </SlideShell>
       ),
@@ -68,10 +46,10 @@ export const welcomeDeck: DeckDefinition = {
     {
       id: 'next',
       content: (
-        <SlideShell title="Дальше">
+        <SlideShell theme={theme} title="Дальше">
           <p>
-            Новые презентации я добавляю сюда кодом. Ты просто заходишь на deck.kpit.pw и
-            выбираешь нужную.
+            Ссылка на слайд: <code className="text-accent-soft">/p/welcome?s=2</code>. Сайт можно
+            открыть офлайн после первого визита.
           </p>
         </SlideShell>
       ),

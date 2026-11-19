@@ -1,28 +1,46 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { aspectRatioValue } from '../lib/aspect'
+import { clampSlideIndex } from '../lib/slideIndex'
+import { getTheme, type DeckThemeId } from '../lib/themes'
 import type { AspectRatio, Slide } from '../types'
 
 export type SlideStageProps = {
   slides: Slide[]
   aspect?: AspectRatio
+  theme?: DeckThemeId
   title: string
+  index: number
+  onIndexChange: (index: number) => void
 }
 
-export function SlideStage({ slides, aspect = '16:9', title }: SlideStageProps) {
+export function SlideStage({
+  slides,
+  aspect = '16:9',
+  theme = 'dark-academic',
+  title,
+  index,
+  onIndexChange,
+}: SlideStageProps) {
   const stageRef = useRef<HTMLDivElement>(null)
-  const [index, setIndex] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [overviewOpen, setOverviewOpen] = useState(false)
+  const [laserArmed, setLaserArmed] = useState(false)
+  const [laserHold, setLaserHold] = useState(false)
+  const [laserPos, setLaserPos] = useState<{ x: number; y: number } | null>(null)
 
   const total = slides.length
-  const current = slides[Math.min(index, Math.max(total - 1, 0))]
+  const safeIndex = clampSlideIndex(index, total)
+  const current = slides[safeIndex]
+  const themeTokens = getTheme(theme)
+  const laserVisible = (laserArmed || laserHold) && laserPos
 
   const goNext = useCallback(() => {
-    setIndex((value) => Math.min(value + 1, Math.max(total - 1, 0)))
-  }, [total])
+    onIndexChange(clampSlideIndex(safeIndex + 1, total))
+  }, [onIndexChange, safeIndex, total])
 
   const goPrev = useCallback(() => {
-    setIndex((value) => Math.max(value - 1, 0))
-  }, [])
+    onIndexChange(clampSlideIndex(safeIndex - 1, total))
+  }, [onIndexChange, safeIndex, total])
 
   const toggleFullscreen = useCallback(async () => {
     const node = stageRef.current
@@ -36,6 +54,14 @@ export function SlideStage({ slides, aspect = '16:9', title }: SlideStageProps) 
     await node.requestFullscreen()
   }, [])
 
+  const updateLaserFromEvent = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    setLaserPos({
+      x: ((event.clientX - rect.left) / rect.width) * 100,
+      y: ((event.clientY - rect.top) / rect.height) * 100,
+    })
+  }, [])
+
   useEffect(() => {
     const onFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement))
@@ -46,6 +72,31 @@ export function SlideStage({ slides, aspect = '16:9', title }: SlideStageProps) 
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
+
+      if (event.key === 'Escape') {
+        if (overviewOpen) {
+          event.preventDefault()
+          setOverviewOpen(false)
+        }
+        return
+      }
+
+      if (event.key === 'o' || event.key === 'O' || event.key === 'щ' || event.key === 'Щ') {
+        event.preventDefault()
+        setOverviewOpen((value) => !value)
+        return
+      }
+
+      if (event.key === 'l' || event.key === 'L' || event.key === 'д' || event.key === 'Д') {
+        event.preventDefault()
+        setLaserArmed((value) => !value)
+        return
+      }
+
+      if (overviewOpen) return
+
       if (event.key === 'ArrowRight' || event.key === ' ') {
         event.preventDefault()
         goNext()
@@ -60,22 +111,22 @@ export function SlideStage({ slides, aspect = '16:9', title }: SlideStageProps) 
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [goNext, goPrev, toggleFullscreen])
+  }, [goNext, goPrev, overviewOpen, toggleFullscreen])
 
   if (total === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stage text-paper">
+      <div className={`flex min-h-screen items-center justify-center ${themeTokens.stageChrome}`}>
         В этой презентации пока нет слайдов
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-stage text-paper">
-      <header className="flex items-center justify-between gap-4 px-4 py-3 text-sm text-paper/70">
-        <p className="truncate font-medium text-paper">{title}</p>
+    <div className={`relative flex min-h-screen flex-col ${themeTokens.stageChrome}`}>
+      <header className="flex items-center justify-between gap-4 px-4 py-3 text-sm opacity-70">
+        <p className="truncate font-medium opacity-100">{title}</p>
         <p aria-live="polite">
-          {index + 1} / {total}
+          {safeIndex + 1} / {total}
         </p>
       </header>
 
@@ -85,28 +136,68 @@ export function SlideStage({ slides, aspect = '16:9', title }: SlideStageProps) 
           className="relative w-full max-w-[1280px] overflow-hidden rounded-sm bg-black shadow-[0_20px_80px_rgba(0,0,0,0.45)]"
           style={{ aspectRatio: aspectRatioValue(aspect) }}
           data-testid="slide-stage"
+          onMouseMove={(event) => {
+            if (laserArmed || laserHold) updateLaserFromEvent(event)
+          }}
+          onMouseDown={(event) => {
+            if (event.button !== 0) return
+            setLaserHold(true)
+            updateLaserFromEvent(event)
+          }}
+          onMouseUp={() => setLaserHold(false)}
+          onMouseLeave={() => {
+            setLaserHold(false)
+            if (!laserArmed) setLaserPos(null)
+          }}
         >
           <div className="absolute inset-0">{current?.content}</div>
+
+          {laserVisible ? (
+            <div
+              data-testid="laser-dot"
+              className="pointer-events-none absolute z-20 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500 shadow-[0_0_16px_rgba(239,68,68,0.9)]"
+              style={{ left: `${laserPos.x}%`, top: `${laserPos.y}%` }}
+            />
+          ) : null}
         </div>
       </div>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={goPrev}
-            disabled={index === 0}
-            className="rounded-md border border-white/15 px-3 py-2 text-sm transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={safeIndex === 0}
+            className="rounded-md border border-current/20 px-3 py-2 text-sm transition hover:bg-black/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Назад
           </button>
           <button
             type="button"
             onClick={goNext}
-            disabled={index >= total - 1}
-            className="rounded-md border border-white/15 px-3 py-2 text-sm transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={safeIndex >= total - 1}
+            className="rounded-md border border-current/20 px-3 py-2 text-sm transition hover:bg-black/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Далее
+          </button>
+          <button
+            type="button"
+            onClick={() => setOverviewOpen(true)}
+            className="rounded-md border border-current/20 px-3 py-2 text-sm transition hover:bg-black/10"
+          >
+            Обзор (O)
+          </button>
+          <button
+            type="button"
+            aria-pressed={laserArmed}
+            onClick={() => setLaserArmed((value) => !value)}
+            className={`rounded-md border px-3 py-2 text-sm transition ${
+              laserArmed
+                ? 'border-red-500/50 bg-red-500/15 text-red-400'
+                : 'border-current/20 hover:bg-black/10'
+            }`}
+          >
+            Лазер (L)
           </button>
         </div>
 
@@ -119,6 +210,52 @@ export function SlideStage({ slides, aspect = '16:9', title }: SlideStageProps) 
           <span className="ml-2 text-white/70">(F)</span>
         </button>
       </footer>
+
+      {overviewOpen ? (
+        <div
+          className="absolute inset-0 z-30 overflow-auto bg-black/85 p-6 backdrop-blur-sm"
+          data-testid="overview-grid"
+          role="dialog"
+          aria-label="Обзор слайдов"
+        >
+          <div className="mb-4 flex items-center justify-between text-white">
+            <p className="text-sm opacity-70">Выбери слайд · Esc закрыть</p>
+            <button
+              type="button"
+              onClick={() => setOverviewOpen(false)}
+              className="rounded-md border border-white/20 px-3 py-1.5 text-sm hover:bg-white/10"
+            >
+              Закрыть
+            </button>
+          </div>
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {slides.map((slide, slideIndex) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => {
+                  onIndexChange(slideIndex)
+                  setOverviewOpen(false)
+                }}
+                className={`overflow-hidden rounded-md border text-left transition ${
+                  slideIndex === safeIndex
+                    ? 'border-accent ring-2 ring-accent/40'
+                    : 'border-white/15 hover:border-white/40'
+                }`}
+              >
+                <div className="relative bg-black" style={{ aspectRatio: aspectRatioValue(aspect) }}>
+                  <div className="pointer-events-none absolute inset-0 origin-top-left scale-[0.33]">
+                    <div className="h-[300%] w-[300%]">{slide.content}</div>
+                  </div>
+                </div>
+                <div className="bg-white/5 px-3 py-2 text-sm text-white/80">
+                  Слайд {slideIndex + 1}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -6,7 +6,8 @@ const presentations: PresentationMeta[] = [
     title: 'Добро пожаловать в Deck',
     date: '2026-11-19',
     aspect: '16:9',
-    description: 'Демо-колода: полноэкран, навигация, формат 16:9',
+    theme: 'dark-academic',
+    description: 'Демо-колода: полноэкран, лазер, обзор слайдов, офлайн',
   },
 ]
 
