@@ -6,28 +6,39 @@ export function SlideShell({
   eyebrow,
   title,
   children,
+  wide = true,
 }: {
   theme?: DeckThemeId
   eyebrow?: string
   title: string
   children?: ReactNode
+  /** Use full slide width for dense content */
+  wide?: boolean
 }) {
   const t = getTheme(theme)
 
   return (
-    <div className={`flex h-full flex-col justify-between px-12 py-10 sm:px-16 sm:py-12 ${t.shell}`}>
-      <div>
+    <div className={`flex h-full flex-col gap-8 px-10 py-8 sm:px-14 sm:py-10 ${t.shell}`}>
+      <div className="shrink-0">
         {eyebrow ? (
-          <p className={`mb-4 font-mono text-xs ${t.eyebrow}`}>{eyebrow}</p>
+          <p className={`mb-3 font-mono text-sm sm:text-base ${t.eyebrow}`}>{eyebrow}</p>
         ) : null}
         <h1
-          className={`font-display max-w-4xl text-4xl leading-[1.1] font-medium tracking-tight sm:text-5xl lg:text-6xl ${t.title}`}
+          className={`font-display leading-[1.08] font-medium tracking-tight ${
+            wide ? 'max-w-none' : 'max-w-4xl'
+          } text-5xl sm:text-6xl ${t.title}`}
         >
           {title}
         </h1>
       </div>
       {children ? (
-        <div className={`max-w-3xl text-lg leading-relaxed sm:text-xl ${t.body}`}>{children}</div>
+        <div
+          className={`min-h-0 flex-1 overflow-hidden leading-snug ${
+            wide ? 'max-w-none' : 'max-w-4xl'
+          } text-2xl sm:text-3xl ${t.body}`}
+        >
+          {children}
+        </div>
       ) : null}
     </div>
   )
