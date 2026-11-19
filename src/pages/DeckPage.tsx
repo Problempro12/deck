@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { SlideStage } from '../components/SlideStage'
 import { getDeck } from '../decks/registry'
+import { useSlideSync } from '../hooks/useSlideSync'
 import { parseSlideParam, toSlideParam } from '../lib/slideIndex'
 import { deckHasNotes } from '../types'
 import { NotFoundPage } from './NotFoundPage'
@@ -28,6 +29,14 @@ export function DeckPage() {
     },
     [searchParams, setSearchParams],
   )
+
+  useSlideSync({
+    roomId: slug,
+    slug,
+    index,
+    enabled: Boolean(deck),
+    onRemoteIndex: onIndexChange,
+  })
 
   useEffect(() => {
     if (!deck) return
@@ -81,6 +90,9 @@ export function DeckPage() {
         index={index}
         onIndexChange={onIndexChange}
       />
+      <p className="pointer-events-none absolute bottom-16 left-1/2 z-10 -translate-x-1/2 font-mono text-[10px] text-white/35">
+        пульт: телефон в докладе листает эти слайды
+      </p>
     </div>
   )
 }

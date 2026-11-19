@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getDeck } from '../decks/registry'
+import { useSlideSync } from '../hooks/useSlideSync'
 import { clampSlideIndex, parseSlideParam, toSlideParam } from '../lib/slideIndex'
 import { deckHasNotes } from '../types'
 import { NotFoundPage } from './NotFoundPage'
@@ -10,19 +11,11 @@ export function NotesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const deck = getDeck(slug)
 
-  const notedSlides = useMemo(
-    () => (deck?.slides ?? []).filter((slide) => Boolean(slide.notes?.trim())),
-    [deck],
-  )
+  const total = deck?.slides.length ?? 0
 
-  const total = notedSlides.length
-
-  const index = useMemo(() => {
-    return parseSlideParam(searchParams.get('s'), total)
-  }, [searchParams, total])
-
+  const index = useMemo(() => parseSlideParam(searchParams.get('s'), total), [searchParams, total])
   const safeIndex = clampSlideIndex(index, total)
-  const current = notedSlides[safeIndex]
+  const current = deck?.slides[safeIndex]
 
   const go = useCallback(
     (next: number) => {
@@ -33,6 +26,14 @@ export function NotesPage() {
     },
     [searchParams, setSearchParams, total],
   )
+
+  useSlideSync({
+    roomId: slug,
+    slug,
+    index: safeIndex,
+    enabled: Boolean(deck),
+    onRemoteIndex: go,
+  })
 
   useEffect(() => {
     if (!deck || total === 0) return
@@ -66,49 +67,51 @@ export function NotesPage() {
     return <NotFoundPage />
   }
 
-  const originalIndex = deck.slides.findIndex((slide) => slide.id === current?.id)
+  const hasNotes = Boolean(current?.notes?.trim())
+  const next = deck.slides[safeIndex + 1]
 
   return (
     <main className="min-h-dvh bg-ink text-paper">
       <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 sm:px-6">
         <header className="mb-6 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-mono text-xs text-accent">Доклад · телефон</p>
+            <p className="font-mono text-xs text-accent">Доклад + пульт слайдов</p>
             <h1 className="font-display mt-1 truncate text-xl font-medium tracking-tight">
               {deck.title}
             </h1>
           </div>
           <Link
-            to={`/p/${deck.slug}?s=${originalIndex >= 0 ? originalIndex + 1 : 1}`}
+            to={`/p/${deck.slug}?s=${toSlideParam(safeIndex)}`}
             className="shrink-0 rounded-md border border-hairline bg-ink-card px-2.5 py-1.5 font-mono text-xs text-paper-dim"
           >
             Слайды
           </Link>
         </header>
 
+        <div className="mb-4 rounded-xl border border-accent/30 bg-accent/10 px-3 py-2 text-sm text-paper">
+          Кнопки ниже листают и доклад, и слайды на проекторе
+        </div>
+
         <div className="mb-4 flex items-center justify-between gap-3 border-b border-hairline pb-3">
           <p className="font-mono text-sm text-accent tabular-nums">
             {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </p>
-          <p className="truncate text-sm text-muted">
-            слайд презентации {originalIndex >= 0 ? originalIndex + 1 : '—'}
-          </p>
+          <p className="truncate text-sm text-muted">синхрон с проектором</p>
         </div>
 
         <p className="font-display text-3xl leading-tight font-medium tracking-tight sm:text-4xl">
-          {current?.noteTitle ?? current?.id}
+          {current?.noteTitle ?? `Слайд ${safeIndex + 1}`}
         </p>
 
         <div className="mt-6 space-y-5 text-lg leading-relaxed whitespace-pre-wrap text-paper-dim sm:text-xl">
-          {current?.notes}
+          {hasNotes
+            ? current?.notes
+            : 'Для этого слайда текста доклада пока нет — но пульт всё равно переключает презентацию.'}
         </div>
 
-        {safeIndex < total - 1 ? (
+        {next ? (
           <p className="mt-10 border-t border-hairline pt-4 text-sm text-muted">
-            Дальше:{' '}
-            <span className="text-paper">
-              {notedSlides[safeIndex + 1]?.noteTitle ?? notedSlides[safeIndex + 1]?.id}
-            </span>
+            Дальше: <span className="text-paper">{next.noteTitle ?? `Слайд ${safeIndex + 2}`}</span>
           </p>
         ) : (
           <p className="mt-10 border-t border-hairline pt-4 text-sm text-muted">Конец доклада</p>
@@ -131,7 +134,7 @@ export function NotesPage() {
             onClick={() => go(safeIndex + 1)}
             className="min-h-14 flex-[1.4] rounded-xl bg-accent text-lg font-medium text-accent-ink transition-colors disabled:opacity-35"
           >
-            Далее
+            Далее · слайд
           </button>
         </div>
       </div>

@@ -18,8 +18,9 @@ describe('NotesPage', () => {
     expect(await screen.findByText(/Кочергин Александр Сергеевич/)).toBeInTheDocument()
     expect(screen.getByText('Титул')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Далее' }))
+    await user.click(screen.getByRole('button', { name: /Далее/i }))
     expect(screen.getByText('План')).toBeInTheDocument()
     expect(screen.getByText(/Сначала разберём базовые понятия/)).toBeInTheDocument()
   })
 })
+

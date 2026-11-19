@@ -21,3 +21,19 @@
 | `DEPLOY_SSH_KEY` | приватный ключ для деплоя |
 
 После первого пуша в `main` workflow зальёт `dist/`.
+
+## Slide sync (пульт с телефона)
+
+Сервис: `ops/slide-sync/server.mjs` → `127.0.0.1:8791`  
+Nginx: `/api/sync/` → proxy на этот порт  
+Systemd: `deck-slide-sync.service`
+
+```bash
+# на VPS
+mkdir -p /opt/deck-slide-sync
+# скопировать server.mjs
+systemctl enable --now deck-slide-sync
+curl -s http://127.0.0.1:8791/health
+```
+
+Комната синхронизации = slug колоды. Телефон и проектор должны открыть одну и ту же колоду.
