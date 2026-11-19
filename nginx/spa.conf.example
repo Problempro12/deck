@@ -1,0 +1,4 @@
+# FastPanel include for deck.kpit.pw — SPA fallback
+location / {
+    try_files $uri $uri/ /index.html;
+}
