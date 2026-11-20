@@ -20,7 +20,8 @@ describe('NotesPage', () => {
 
     await user.click(screen.getByRole('button', { name: /Далее/i }))
     expect(screen.getByText('План')).toBeInTheDocument()
-    expect(screen.getByText(/Сначала разберём базовые понятия/)).toBeInTheDocument()
+    expect(screen.getByText(/Четыре блока/)).toBeInTheDocument()
   })
 })
+
 
