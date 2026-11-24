@@ -9,13 +9,27 @@ function speak(id: keyof typeof disasterTalk) {
   return { noteTitle: entry.title, notes: entry.notes }
 }
 
-function Frame({ children }: { children: ReactNode }) {
+function Frame({ children, flush = false }: { children: ReactNode; flush?: boolean }) {
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-[#121916] px-10 py-8 text-[#f3efe4] sm:px-12 sm:py-9">
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-[#ff5a3c]" />
+    <div
+      className={`relative flex h-full flex-col overflow-hidden bg-[#121916] text-[#f3efe4] ${flush ? '' : 'px-10 py-8 sm:px-12 sm:py-9'}`}
+    >
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1.5 bg-[#ff5a3c]" />
       {children}
     </div>
   )
+}
+
+function Shot({
+  src,
+  alt,
+  className = '',
+}: {
+  src: string
+  alt: string
+  className?: string
+}) {
+  return <img src={src} alt={alt} className={`w-full object-cover ${className || 'h-full'}`} />
 }
 
 function Kicker({ children }: { children: ReactNode }) {
@@ -70,29 +84,31 @@ export const disasterDeck: DeckDefinition = {
       id: 'title',
       ...speak('title'),
       content: (
-        <Frame>
-          <div className="flex h-full flex-col justify-between pl-3">
-            <div>
-              <Kicker>доклад · 10–12 минут</Kicker>
-              <h1 className="font-brief mt-4 max-w-4xl text-6xl leading-[0.98] font-medium tracking-tight sm:text-7xl">
-                Экономические
-                <span className="mt-2 block text-[#c9c2b2]">последствия</span>
-              </h1>
-              <p className="mt-6 max-w-3xl text-2xl leading-snug text-[#f3efe4] sm:text-3xl">
-                глобальных природно-техногенных катастроф
-              </p>
-              <p className="font-brief mt-8 max-w-3xl text-3xl leading-snug text-[#ff5a3c] sm:text-4xl">
-                Стихия ломает технику. Техника останавливает экономику.
-              </p>
-            </div>
-            <div className="flex items-end justify-between gap-6 border-t border-white/10 pt-5">
+        <Frame flush>
+          <div className="grid h-full grid-cols-[1.12fr_0.88fr]">
+            <div className="flex flex-col justify-between px-12 py-9">
               <div>
+                <Kicker>доклад · 10–12 минут</Kicker>
+                <h1 className="font-brief mt-4 max-w-xl text-6xl leading-[0.98] font-medium tracking-tight">
+                  Экономические
+                  <span className="mt-2 block text-[#c9c2b2]">последствия</span>
+                </h1>
+                <p className="mt-5 max-w-lg text-2xl leading-snug text-[#f3efe4]">
+                  глобальных природно-техногенных катастроф
+                </p>
+                <p className="font-brief mt-6 max-w-lg text-3xl leading-snug text-[#ff5a3c]">
+                  Стихия ломает технику. Техника останавливает экономику.
+                </p>
+              </div>
+              <div className="border-t border-white/10 pt-4">
                 <p className="text-2xl">Тимкина Мария Ивановна</p>
                 <p className="mt-1 font-mono text-lg text-[#ff5a3c]">группа НТ-26-4</p>
               </div>
-              <p className="max-w-sm text-right text-lg leading-snug text-[#8f988c]">
-                Прямой ущерб, цепочки, бюджет и страховой разрыв
-              </p>
+            </div>
+            <div className="relative h-full overflow-hidden">
+              <Shot src="/katastrofy/coast.jpg" alt="Ночной берег и портовые краны" className="h-full" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#121916] via-[#121916]/20 to-transparent" />
+              <p className="absolute right-4 bottom-4 font-mono text-xs text-white/70">иллюстрация</p>
             </div>
           </div>
         </Frame>
@@ -203,13 +219,17 @@ export const disasterDeck: DeckDefinition = {
                 <li>Разворот энергобаланса после остановки атомного парка</li>
               </ul>
             </div>
-            <div className="flex flex-col justify-end rounded-3xl border border-[#ff5a3c]/40 bg-[#1a221c] p-7">
-              <p className="font-mono text-sm text-[#ff5a3c]">прямой ущерб · кабинет министров, 2011</p>
-              <p className="font-brief mt-4 text-6xl leading-none">16,9</p>
-              <p className="mt-3 text-2xl text-[#f3efe4]">трлн иен</p>
-              <p className="mt-6 text-lg leading-snug text-[#c9c2b2]">
-                Без ущерба от радиации. Хвост аварии — сверх этой суммы. World Bank, 2014
-              </p>
+            <div className="relative h-full overflow-hidden rounded-3xl border border-white/10">
+              <Shot
+                src="/katastrofy/plant.jpg"
+                alt="Прибрежная станция за повреждённым волноломом"
+                className="h-full"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#121916] via-[#121916]/80 to-transparent px-6 pt-16 pb-5">
+                <p className="font-mono text-sm text-[#ff5a3c]">прямой ущерб · кабинет, 2011</p>
+                <p className="font-brief mt-1 text-6xl leading-none">16,9</p>
+                <p className="mt-1 text-xl">трлн иен · без радиации</p>
+              </div>
             </div>
           </div>
         </Frame>
@@ -224,22 +244,28 @@ export const disasterDeck: DeckDefinition = {
             <Kicker>05 · два разных счёта</Kicker>
             <H>Прямой ущерб — нижняя граница</H>
           </div>
-          <div className="mt-6 grid flex-1 grid-cols-2 gap-4 pl-3">
-            <div className="rounded-3xl border border-white/10 bg-[#1a221c] p-6">
-              <p className="font-mono text-sm text-[#ff5a3c]">США · 2005</p>
-              <p className="font-brief mt-3 text-4xl">Катрина</p>
-              <p className="mt-4 text-xl leading-snug text-[#c9c2b2]">
-                Ураган и прорыв защиты города. Плюс остановка добычи и переработки в Мексиканском
-                заливе и федеральный счёт на спасение. NOAA: один из самых дорогих эпизодов страны.
-              </p>
+          <div className="mt-5 grid flex-1 grid-cols-2 gap-4 pl-3">
+            <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#1a221c]">
+              <Shot src="/katastrofy/flood.jpg" alt="Затопленная ночная улица" className="min-h-0 flex-1" />
+              <div className="p-5">
+                <p className="font-mono text-sm text-[#ff5a3c]">США · 2005</p>
+                <p className="font-brief mt-2 text-4xl">Катрина</p>
+                <p className="mt-3 text-xl leading-snug text-[#c9c2b2]">
+                  Ураган, прорыв защиты города и остановка добычи в заливе. NOAA: один из самых
+                  дорогих эпизодов страны.
+                </p>
+              </div>
             </div>
-            <div className="rounded-3xl border border-white/10 bg-[#1a221c] p-6">
-              <p className="font-mono text-sm text-[#ff5a3c]">Турция · 6 февраля 2023</p>
-              <p className="font-brief mt-3 text-4xl">34 млрд долл.</p>
-              <p className="mt-4 text-xl leading-snug text-[#c9c2b2]">
-                Прямой физический ущерб по быстрой оценке Всемирного банка, GRADE. Потребности
-                восстановления — заметно выше: нормы, жильё, школы, сети.
-              </p>
+            <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#1a221c]">
+              <Shot src="/katastrofy/quake.jpg" alt="Улица после землетрясения" className="min-h-0 flex-1" />
+              <div className="p-5">
+                <p className="font-mono text-sm text-[#ff5a3c]">Турция · 6 февраля 2023</p>
+                <p className="font-brief mt-2 text-4xl">34 млрд долл.</p>
+                <p className="mt-3 text-xl leading-snug text-[#c9c2b2]">
+                  Прямой ущерб по оценке GRADE. Восстановление — нормы, жильё, школы и сети — стоит
+                  заметно больше.
+                </p>
+              </div>
             </div>
           </div>
         </Frame>
@@ -250,12 +276,15 @@ export const disasterDeck: DeckDefinition = {
       ...speak('chernobyl'),
       content: (
         <Frame>
-          <div className="grid h-full grid-cols-[0.9fr_1.1fr] items-center gap-10 pl-3">
-            <div>
-              <Kicker>06 · длинный хвост</Kicker>
-              <H>Чернобыль не умещается в один год</H>
+          <div className="grid h-full min-h-0 flex-1 grid-cols-[0.78fr_1.22fr] items-stretch gap-8 pl-3">
+            <div className="relative h-full overflow-hidden rounded-3xl border border-white/10">
+              <Shot src="/katastrofy/road.jpg" alt="Пустая зимняя дорога" className="absolute inset-0 h-full" />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#121916] to-transparent px-5 pt-16 pb-4">
+                <Kicker>06 · длинный хвост</Kicker>
+                <p className="font-brief mt-2 text-3xl leading-tight">Год аварии — не весь счёт</p>
+              </div>
             </div>
-            <div className="space-y-4">
+            <div className="flex flex-col justify-center space-y-4">
               {[
                 ['Зона', 'Земля, которая не возвращается в обычный хозяйственный оборот'],
                 ['Люди', 'Переселение, ограничения села, медицинское наблюдение'],
@@ -354,7 +383,12 @@ export const disasterDeck: DeckDefinition = {
             <Kicker>09 · отрасли</Kicker>
             <H>Локальный удар, глобальный простой</H>
           </div>
-          <div className="mt-6 grid flex-1 grid-cols-4 gap-3 pl-3">
+          <div className="relative mt-4 ml-3 h-32 overflow-hidden rounded-2xl border border-white/10">
+            <Shot src="/katastrofy/port.jpg" alt="Порт в тумане, краны стоят" className="h-full" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#121916]/75 via-transparent to-transparent" />
+            <p className="absolute top-3 left-4 font-mono text-sm text-white">порт встал — сборка на другом берегу тоже</p>
+          </div>
+          <div className="mt-4 grid flex-1 grid-cols-4 gap-3 pl-3">
             {[
               ['Село', 'Урожай и скот пропадают сразу и часто без полиса'],
               ['Энергия', 'Сети, генерация и многолетний сдвиг баланса'],
