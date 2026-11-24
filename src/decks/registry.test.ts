@@ -16,6 +16,14 @@ describe('getDeck', () => {
   })
 
 
+  it('returns the disaster economics deck with a bibliography', () => {
+    const deck = getDeck('ekonomika-katastrof')
+    expect(deck?.theme).toBe('loss-ledger')
+    expect(deck?.slides.length).toBeGreaterThanOrEqual(12)
+    expect(deck?.slides[0]?.notes).toMatch(/Тимкина/)
+    expect(deck?.slides.at(-1)?.notes).toMatch(/EM-DAT/)
+  })
+
   it('returns undefined for unknown slug', () => {
     expect(getDeck('no-such-deck')).toBeUndefined()
   })

@@ -39,6 +39,10 @@ body {
   font-family: var(--font-display);
 }
 
+.font-brief {
+  font-family: Fraunces, 'Iowan Old Style', Georgia, serif;
+}
+
 .font-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

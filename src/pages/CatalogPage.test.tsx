@@ -16,10 +16,14 @@ describe('CatalogPage', () => {
     expect(screen.getByText('Добро пожаловать в Deck')).toBeInTheDocument()
     expect(screen.getAllByText(/2026/).length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText('01')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Доклад' })).toHaveAttribute(
-      'href',
-      '/p/kompyuternyy-zhargon/notes?s=1',
+    const talks = screen.getAllByRole('link', { name: 'Доклад' })
+    expect(talks[0]).toHaveAttribute('href', '/p/ekonomika-katastrof/notes?s=1')
+    expect(talks.some((link) => link.getAttribute('href') === '/p/kompyuternyy-zhargon/notes?s=1')).toBe(
+      true,
     )
+    expect(
+      screen.getByRole('link', { name: /Экономические последствия/ }),
+    ).toBeInTheDocument()
   })
 })
 

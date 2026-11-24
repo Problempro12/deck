@@ -2,6 +2,14 @@ import type { PresentationMeta } from '../types'
 
 const presentations: PresentationMeta[] = [
   {
+    slug: 'ekonomika-katastrof',
+    title: 'Экономические последствия глобальных природно-техногенных катастроф',
+    date: '2026-11-24',
+    aspect: '16:9',
+    theme: 'loss-ledger',
+    description: 'Тимкина М. И. · НТ-26-4 · доклад 10–12 минут',
+  },
+  {
     slug: 'kompyuternyy-zhargon',
     title: 'Компьютерный жаргон',
     date: '2026-11-20',

@@ -1,4 +1,4 @@
-export type DeckThemeId = 'dark-academic' | 'light-seminar' | 'code-demo'
+export type DeckThemeId = 'dark-academic' | 'light-seminar' | 'code-demo' | 'loss-ledger'
 
 export type DeckTheme = {
   id: DeckThemeId
@@ -37,6 +37,15 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
     title: 'text-[#e6edf7]',
     body: 'text-[#9fb0c7]',
     stageChrome: 'bg-[#05060a] text-[#e6edf7]',
+  },
+  'loss-ledger': {
+    id: 'loss-ledger',
+    label: 'Loss ledger',
+    shell: 'bg-[#121916] text-[#f3efe4]',
+    eyebrow: 'text-[#ff5a3c]',
+    title: 'text-[#f3efe4]',
+    body: 'text-[#c9c2b2]',
+    stageChrome: 'bg-[#0c100e] text-[#f3efe4]',
   },
 }
 
