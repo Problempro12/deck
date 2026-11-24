@@ -50,10 +50,10 @@ function Card({
 
 function Stat({ value, label, source }: { value: string; label: string; source: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#1a221c] px-5 py-4">
+    <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-[#1a221c] px-5 py-5">
       <p className="font-brief text-5xl leading-none text-[#ff5a3c] sm:text-6xl">{value}</p>
       <p className="mt-3 text-xl leading-snug text-[#f3efe4]">{label}</p>
-      <p className="mt-2 font-mono text-sm text-[#8f988c]">{source}</p>
+      <p className="mt-auto pt-6 font-mono text-sm text-[#8f988c]">{source}</p>
     </div>
   )
 }
@@ -80,6 +80,9 @@ export const disasterDeck: DeckDefinition = {
               </h1>
               <p className="mt-6 max-w-3xl text-2xl leading-snug text-[#f3efe4] sm:text-3xl">
                 глобальных природно-техногенных катастроф
+              </p>
+              <p className="font-brief mt-8 max-w-3xl text-3xl leading-snug text-[#ff5a3c] sm:text-4xl">
+                Стихия ломает технику. Техника останавливает экономику.
               </p>
             </div>
             <div className="flex items-end justify-between gap-6 border-t border-white/10 pt-5">
