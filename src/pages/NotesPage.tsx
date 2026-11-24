@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getDeck } from '../decks/registry'
+import { useLinkLamp } from '../hooks/useLinkLamp'
 import { useSlideSync } from '../hooks/useSlideSync'
+import type { LinkLamp } from '../lib/slideSync'
 import { clampSlideIndex, parseSlideParam, toSlideParam } from '../lib/slideIndex'
 import { deckHasNotes } from '../types'
 import { NotFoundPage } from './NotFoundPage'
@@ -34,6 +36,8 @@ export function NotesPage() {
     enabled: Boolean(deck),
     onRemoteIndex: go,
   })
+
+  const lamp = useLinkLamp(slug, 'phone', Boolean(deck))
 
   useEffect(() => {
     if (!deck || total === 0) return
@@ -96,7 +100,7 @@ export function NotesPage() {
           <p className="font-mono text-sm text-accent tabular-nums">
             {String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </p>
-          <p className="truncate text-sm text-muted">синхрон с проектором</p>
+          <LinkLampView state={lamp} />
         </div>
 
         <p className="font-display text-3xl leading-tight font-medium tracking-tight sm:text-4xl">
@@ -139,5 +143,21 @@ export function NotesPage() {
         </div>
       </div>
     </main>
+  )
+}
+
+function LinkLampView({ state }: { state: LinkLamp }) {
+  const label =
+    state === 'live'
+      ? 'Компьютер на связи'
+      : state === 'down'
+        ? 'Не удалось подключиться'
+        : 'Подключение…'
+
+  return (
+    <p className="flex items-center gap-2 text-sm text-muted" role="status">
+      <span className={`link-lamp link-lamp-${state}`} aria-hidden />
+      <span className="truncate">{label}</span>
+    </p>
   )
 }

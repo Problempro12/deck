@@ -66,3 +66,38 @@ body {
 .rise-in-delay {
   animation: rise-in 480ms var(--ease-out) 80ms both;
 }
+
+.link-lamp {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+  border-radius: 999px;
+}
+
+.link-lamp-live {
+  background: #3ddc84;
+  box-shadow:
+    0 0 0 4px rgb(61 220 132 / 0.18),
+    0 0 14px rgb(61 220 132 / 0.85);
+}
+
+.link-lamp-connecting {
+  background: #e2b13c;
+  box-shadow:
+    0 0 0 4px rgb(226 177 60 / 0.18),
+    0 0 12px rgb(226 177 60 / 0.7);
+  animation: lamp-pulse 1.1s ease-in-out infinite;
+}
+
+.link-lamp-down {
+  background: #ff5a3c;
+  box-shadow:
+    0 0 0 4px rgb(255 90 60 / 0.16),
+    0 0 12px rgb(255 90 60 / 0.75);
+}
+
+@keyframes lamp-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { SlideStage } from '../components/SlideStage'
 import { getDeck } from '../decks/registry'
+import { useLinkLamp } from '../hooks/useLinkLamp'
 import { useSlideSync } from '../hooks/useSlideSync'
 import { parseSlideParam, toSlideParam } from '../lib/slideIndex'
 import { deckHasNotes } from '../types'
@@ -37,6 +38,8 @@ export function DeckPage() {
     enabled: Boolean(deck),
     onRemoteIndex: onIndexChange,
   })
+
+  useLinkLamp(slug, 'projector', Boolean(deck))
 
   useEffect(() => {
     if (!deck) return
