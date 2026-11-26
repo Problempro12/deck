@@ -2,6 +2,14 @@ import type { PresentationMeta } from '../types'
 
 const presentations: PresentationMeta[] = [
   {
+    slug: 'ekaterina-nauka-kultura',
+    title: 'Наука и культура в эпоху Екатерины II',
+    date: '2026-11-27',
+    aspect: '16:9',
+    theme: 'court-gold',
+    description: 'Кочергин А. С. · ММ-26-1 · доклад 10–12 минут',
+  },
+  {
     slug: 'ekonomika-katastrof',
     title: 'Экономические последствия глобальных природно-техногенных катастроф',
     date: '2026-11-24',

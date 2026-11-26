@@ -24,6 +24,15 @@ describe('getDeck', () => {
     expect(deck?.slides.at(-1)?.notes).toMatch(/EM-DAT/)
   })
 
+  it('returns the Catherine science and culture deck', () => {
+    const deck = getDeck('ekaterina-nauka-kultura')
+    expect(deck?.theme).toBe('court-gold')
+    expect(deck?.slides.length).toBeGreaterThanOrEqual(12)
+    expect(deck?.slides[0]?.notes).toMatch(/Кочергин/)
+    expect(deck?.slides[0]?.notes).toMatch(/ММ-26-1/)
+    expect(deck?.slides.at(-1)?.notes).toMatch(/Мадариага/)
+  })
+
   it('returns undefined for unknown slug', () => {
     expect(getDeck('no-such-deck')).toBeUndefined()
   })

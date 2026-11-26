@@ -1,4 +1,4 @@
-export type DeckThemeId = 'dark-academic' | 'light-seminar' | 'code-demo' | 'loss-ledger'
+export type DeckThemeId = 'dark-academic' | 'light-seminar' | 'code-demo' | 'loss-ledger' | 'court-gold'
 
 export type DeckTheme = {
   id: DeckThemeId
@@ -46,6 +46,15 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
     title: 'text-[#f3efe4]',
     body: 'text-[#c9c2b2]',
     stageChrome: 'bg-[#0c100e] text-[#f3efe4]',
+  },
+  'court-gold': {
+    id: 'court-gold',
+    label: 'Court gold',
+    shell: 'bg-[#16110d] text-[#f6f0e6]',
+    eyebrow: 'text-[#e4c27a]',
+    title: 'text-[#f6f0e6]',
+    body: 'text-[#cbbda8]',
+    stageChrome: 'bg-[#100c09] text-[#f6f0e6]',
   },
 }
 
