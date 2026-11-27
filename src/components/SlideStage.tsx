@@ -150,7 +150,9 @@ export function SlideStage({
             if (!laserArmed) setLaserPos(null)
           }}
         >
-          <div className="absolute inset-0">{current?.content}</div>
+          <div className="absolute inset-0" key={current?.id}>
+            {current?.content}
+          </div>
 
           {laserVisible ? (
             <div
@@ -215,7 +217,7 @@ export function SlideStage({
 
       {overviewOpen ? (
         <div
-          className="absolute inset-0 z-30 overflow-auto bg-black/85 p-6 backdrop-blur-sm"
+          className="deck-overview absolute inset-0 z-30 overflow-auto bg-black/85 p-6 backdrop-blur-sm"
           data-testid="overview-grid"
           role="dialog"
           aria-label="Обзор слайдов"

@@ -33,6 +33,15 @@ describe('getDeck', () => {
     expect(deck?.slides.at(-1)?.notes).toMatch(/Мадариага/)
   })
 
+  it('returns the Alexander I personality deck', () => {
+    const deck = getDeck('lichnost-aleksandra-i')
+    expect(deck?.theme).toBe('north-frost')
+    expect(deck?.slides.length).toBeGreaterThanOrEqual(12)
+    expect(deck?.slides[0]?.notes).toMatch(/Кочергин/)
+    expect(deck?.slides[0]?.notes).toMatch(/ММ-26-1/)
+    expect(deck?.slides.at(-1)?.notes).toMatch(/Шильдер/)
+  })
+
   it('returns undefined for unknown slug', () => {
     expect(getDeck('no-such-deck')).toBeUndefined()
   })

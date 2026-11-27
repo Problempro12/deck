@@ -2,6 +2,14 @@ import type { PresentationMeta } from '../types'
 
 const presentations: PresentationMeta[] = [
   {
+    slug: 'lichnost-aleksandra-i',
+    title: 'Личность Александра I (1777–1825)',
+    date: '2026-11-27',
+    aspect: '16:9',
+    theme: 'north-frost',
+    description: 'Кочергин А. С. · ММ-26-1 · доклад 10–12 минут',
+  },
+  {
     slug: 'ekaterina-nauka-kultura',
     title: 'Наука и культура в эпоху Екатерины II',
     date: '2026-11-27',
