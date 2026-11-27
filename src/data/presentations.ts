@@ -2,6 +2,14 @@ import type { PresentationMeta } from '../types'
 
 const presentations: PresentationMeta[] = [
   {
+    slug: 'speranskiy-arakcheev',
+    title: 'Два антагониста: М. М. Сперанский и А. А. Аракчеев',
+    date: '2026-11-27',
+    aspect: '16:9',
+    theme: 'iron-pair',
+    description: 'Кочергин А. С. · ММ-26-1 · доклад 10–12 минут',
+  },
+  {
     slug: 'lichnost-aleksandra-i',
     title: 'Личность Александра I (1777–1825)',
     date: '2026-11-27',

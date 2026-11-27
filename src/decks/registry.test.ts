@@ -42,6 +42,15 @@ describe('getDeck', () => {
     expect(deck?.slides.at(-1)?.notes).toMatch(/Шильдер/)
   })
 
+  it('returns the Speransky and Arakcheev deck', () => {
+    const deck = getDeck('speranskiy-arakcheev')
+    expect(deck?.theme).toBe('iron-pair')
+    expect(deck?.slides.length).toBeGreaterThanOrEqual(12)
+    expect(deck?.slides[0]?.notes).toMatch(/Кочергин/)
+    expect(deck?.slides[0]?.notes).toMatch(/ММ-26-1/)
+    expect(deck?.slides.at(-1)?.notes).toMatch(/Томсинов/)
+  })
+
   it('returns undefined for unknown slug', () => {
     expect(getDeck('no-such-deck')).toBeUndefined()
   })

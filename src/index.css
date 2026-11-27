@@ -331,3 +331,91 @@ body {
     animation: none;
   }
 }
+
+@keyframes pair-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pair-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pair-seam {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pair-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pair-left {
+  animation: pair-in-left 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pair-right {
+  animation: pair-in-right 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.pair-seam {
+  transform-origin: center top;
+  animation: pair-seam 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.pair-rise > * {
+  animation: pair-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pair-rise > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.pair-rise > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.pair-rise > *:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.pair-rise > *:nth-child(5) {
+  animation-delay: 0.32s;
+}
+
+.deck-overview .pair-left,
+.deck-overview .pair-right,
+.deck-overview .pair-seam,
+.deck-overview .pair-rise > * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pair-left,
+  .pair-right,
+  .pair-seam,
+  .pair-rise > * {
+    animation: none;
+  }
+}

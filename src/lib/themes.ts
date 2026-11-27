@@ -5,6 +5,7 @@ export type DeckThemeId =
   | 'loss-ledger'
   | 'court-gold'
   | 'north-frost'
+  | 'iron-pair'
 
 export type DeckTheme = {
   id: DeckThemeId
@@ -70,6 +71,15 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
     title: 'text-[#e7eef8]',
     body: 'text-[#a9b7cc]',
     stageChrome: 'bg-[#050914] text-[#e7eef8]',
+  },
+  'iron-pair': {
+    id: 'iron-pair',
+    label: 'Iron pair',
+    shell: 'bg-[#14110e] text-[#f4efe6]',
+    eyebrow: 'text-[#e0a45a]',
+    title: 'text-[#f4efe6]',
+    body: 'text-[#cbbba6]',
+    stageChrome: 'bg-[#0e0c0a] text-[#f4efe6]',
   },
 }
 
