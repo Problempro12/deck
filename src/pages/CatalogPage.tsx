@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { StageMark } from '../components/StageMark'
 import { formatPresentationDate, listPresentations } from '../data/presentations'
 import { getDeck } from '../decks/registry'
+import { useSyncHealth, type SyncHealth } from '../hooks/useSyncHealth'
 import { readLastVisit } from '../lib/lastVisit'
+import { readPinnedDecks, togglePinnedDeck, writePinnedDecks } from '../lib/pinnedDecks'
 import { getTheme, getThemeAccent } from '../lib/themes'
 import { deckHasNotes } from '../types'
 
@@ -17,12 +19,54 @@ function slideWord(n: number): string {
   return 'слайдов'
 }
 
+function PinIcon({ active }: { active: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill={active ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5.5 2.5h5l-.8 4.2 1.8 1.8v1H8.7v3.5L8 14l-.7-1V9.5H4.5v-1l1.8-1.8-.8-4.2Z" />
+    </svg>
+  )
+}
+
+function syncMeta(status: SyncHealth): { dotClass: string; title: string; label: string } {
+  if (status === 'online') {
+    return {
+      dotClass: 'bg-[#30d158] shadow-[0_0_8px_rgb(48_209_88/0.75)]',
+      title: 'Сервер синхронизации онлайн',
+      label: 'Sync',
+    }
+  }
+  if (status === 'offline') {
+    return {
+      dotClass: 'bg-[#ff453a]/80',
+      title: 'Синхронизация недоступна — работает офлайн-режим',
+      label: 'Офлайн',
+    }
+  }
+  return {
+    dotClass: 'bg-white/40 animate-pulse',
+    title: 'Проверка сервера синхронизации…',
+    label: 'Sync',
+  }
+}
+
 export function CatalogPage() {
   const presentations = listPresentations()
   const [query, setQuery] = useState('')
   const [view, setView] = useState<ViewMode>('list')
   const [lastVisit, setLastVisit] = useState(() => readLastVisit())
+  const [pinned, setPinned] = useState<string[]>(() => readPinnedDecks())
   const filterRef = useRef<HTMLInputElement>(null)
+  const syncHealth = useSyncHealth()
 
   useEffect(() => {
     document.title = 'Deck — колоды для проектора'
@@ -62,6 +106,14 @@ export function CatalogPage() {
     filterRef.current?.focus()
   }
 
+  const handleTogglePin = (slug: string) => {
+    setPinned((current) => {
+      const next = togglePinnedDeck(current, slug)
+      writePinnedDecks(next)
+      return next
+    })
+  }
+
   const continueItem = useMemo(() => {
     if (!lastVisit) return null
     const meta = presentations.find((item) => item.slug === lastVisit.slug)
@@ -71,12 +123,21 @@ export function CatalogPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return presentations
-    return presentations.filter((item) => {
-      const hay = `${item.title} ${item.description ?? ''}`.toLowerCase()
-      return hay.includes(q)
-    })
-  }, [presentations, query])
+    const base = q
+      ? presentations.filter((item) => {
+          const hay = `${item.title} ${item.description ?? ''}`.toLowerCase()
+          return hay.includes(q)
+        })
+      : presentations
+
+    if (pinned.length === 0) return base
+    const pinSet = new Set(pinned)
+    const pinnedItems = base.filter((item) => pinSet.has(item.slug))
+    const regularItems = base.filter((item) => !pinSet.has(item.slug))
+    return [...pinnedItems, ...regularItems]
+  }, [presentations, query, pinned])
+
+  const syncInfo = syncMeta(syncHealth)
 
   return (
     <main className="catalog-ambient min-h-screen text-[#f5f5f7] selection:bg-white/20">
@@ -94,16 +155,23 @@ export function CatalogPage() {
               Deck
             </a>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <a
                 href="#queue"
                 className="rounded-full px-3 py-1 text-xs font-medium text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white sm:text-sm"
               >
                 Очередь
               </a>
-              <span className="hidden text-xs text-white/25 sm:inline">·</span>
-              <span className="hidden px-2 font-mono text-[11px] text-white/45 sm:inline">
-                deck.kpit.pw
+              <span className="text-xs text-white/20" aria-hidden="true">
+                ·
+              </span>
+              <span
+                title={syncInfo.title}
+                aria-label={syncInfo.title}
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] text-white/60"
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${syncInfo.dotClass}`} aria-hidden="true" />
+                <span>{syncInfo.label}</span>
               </span>
             </div>
 
@@ -154,9 +222,9 @@ export function CatalogPage() {
           </div>
         </section>
 
-        {/* Liquid Glass Stage showcase (brand-only) */}
+        {/* Interactive Continuity Stage (Mac 16:9 ↔ iPhone notes) */}
         <section className="rise-in-delay mx-auto mt-12 max-w-4xl sm:mt-16">
-          <StageMark subtitle="сцена готова" />
+          <StageMark />
         </section>
 
         {/* Continue capsule — appears only after visiting a deck */}
@@ -202,6 +270,7 @@ export function CatalogPage() {
               <p className="mt-1 font-mono text-xs text-white/45">
                 {String(filtered.length).padStart(2, '0')} из{' '}
                 {String(presentations.length).padStart(2, '0')}
+                {pinned.length > 0 ? ` · закреплено ${pinned.length}` : ''}
               </p>
             </div>
 
@@ -266,6 +335,7 @@ export function CatalogPage() {
                   const slideCount = deck?.slides.length ?? 0
                   const accent = getThemeAccent(item.theme)
                   const themeLabel = item.theme ? getTheme(item.theme).label : null
+                  const isPinned = pinned.includes(item.slug)
 
                   return (
                     <li
@@ -289,12 +359,14 @@ export function CatalogPage() {
                         </div>
 
                         <div className="min-w-0">
-                          <Link
-                            to={`/p/${item.slug}?s=1`}
-                            className="block truncate text-base font-medium tracking-[-0.015em] text-white/95 transition-colors group-hover:text-white sm:text-lg"
-                          >
-                            {item.title}
-                          </Link>
+                          <div className="flex items-center gap-2">
+                            <Link
+                              to={`/p/${item.slug}?s=1`}
+                              className="block truncate text-base font-medium tracking-[-0.015em] text-white/95 transition-colors group-hover:text-white sm:text-lg"
+                            >
+                              {item.title}
+                            </Link>
+                          </div>
                           <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/45 sm:text-sm">
                             {themeLabel ? <span>{themeLabel}</span> : null}
                             <span aria-hidden="true">·</span>
@@ -315,21 +387,37 @@ export function CatalogPage() {
                           ) : null}
                         </div>
 
-                        <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center">
-                          <Link
-                            to={`/p/${item.slug}?s=1`}
-                            className="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePin(item.slug)}
+                            aria-pressed={isPinned}
+                            aria-label={isPinned ? `Открепить ${item.title}` : `Закрепить ${item.title}`}
+                            title={isPinned ? 'Открепить' : 'Закрепить сверху'}
+                            className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
+                              isPinned
+                                ? 'border-white/25 bg-white/15 text-white'
+                                : 'border-transparent text-white/30 opacity-70 hover:border-white/15 hover:bg-white/[0.08] hover:text-white group-hover:opacity-100'
+                            }`}
                           >
-                            Слайды
-                          </Link>
-                          {hasNotes ? (
+                            <PinIcon active={isPinned} />
+                          </button>
+                          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
                             <Link
-                              to={`/p/${item.slug}/notes?s=1`}
-                              className="apple-btn-primary rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                              to={`/p/${item.slug}?s=1`}
+                              className="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
                             >
-                              Доклад
+                              Слайды
                             </Link>
-                          ) : null}
+                            {hasNotes ? (
+                              <Link
+                                to={`/p/${item.slug}/notes?s=1`}
+                                className="apple-btn-primary rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                              >
+                                Доклад
+                              </Link>
+                            ) : null}
+                          </div>
                         </div>
                       </div>
                     </li>
@@ -345,6 +433,7 @@ export function CatalogPage() {
                 const slideCount = deck?.slides.length ?? 0
                 const accent = getThemeAccent(item.theme)
                 const themeLabel = item.theme ? getTheme(item.theme).label : null
+                const isPinned = pinned.includes(item.slug)
 
                 return (
                   <li
@@ -372,11 +461,27 @@ export function CatalogPage() {
                             {String(i + 1).padStart(2, '0')}
                           </span>
                         </div>
-                        {slideCount > 0 ? (
-                          <span className="font-mono text-[11px] text-white/40">
-                            {slideCount} {slideWord(slideCount)}
-                          </span>
-                        ) : null}
+                        <div className="flex items-center gap-1.5">
+                          {slideCount > 0 ? (
+                            <span className="font-mono text-[11px] text-white/40">
+                              {slideCount} {slideWord(slideCount)}
+                            </span>
+                          ) : null}
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePin(item.slug)}
+                            aria-pressed={isPinned}
+                            aria-label={isPinned ? `Открепить ${item.title}` : `Закрепить ${item.title}`}
+                            title={isPinned ? 'Открепить' : 'Закрепить сверху'}
+                            className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all ${
+                              isPinned
+                                ? 'border-white/25 bg-white/15 text-white'
+                                : 'border-transparent text-white/35 hover:border-white/15 hover:bg-white/[0.08] hover:text-white'
+                            }`}
+                          >
+                            <PinIcon active={isPinned} />
+                          </button>
+                        </div>
                       </div>
 
                       <Link
@@ -399,7 +504,7 @@ export function CatalogPage() {
                       ) : null}
                     </div>
 
-                    <div className="mt-5 flex items-center gap-2 pt-3 border-t border-white/[0.07]">
+                    <div className="mt-5 flex items-center gap-2 border-t border-white/[0.07] pt-3">
                       <Link
                         to={`/p/${item.slug}?s=1`}
                         className="liquid-btn flex-1 rounded-full py-1.5 text-center text-xs font-medium"

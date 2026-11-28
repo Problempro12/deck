@@ -167,6 +167,27 @@ body {
   animation: stage-glow-drift 11s ease-in-out infinite;
 }
 
+@keyframes continuity-travel {
+  0% {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+}
+
+.continuity-pulse {
+  animation: continuity-travel 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @keyframes queue-rise {
   from {
     opacity: 0;
@@ -436,6 +457,7 @@ body {
   .rise-in-delay,
   .queue-rise,
   .stage-mark-glow,
+  .continuity-pulse,
   .ax-aurora,
   .ax-guilt,
   .ax-beam,

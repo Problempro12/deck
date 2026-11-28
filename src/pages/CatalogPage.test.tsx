@@ -3,10 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { LAST_VISIT_KEY, writeLastVisit } from '../lib/lastVisit'
+import { PINNED_DECKS_KEY } from '../lib/pinnedDecks'
 import { CatalogPage } from './CatalogPage'
 
 afterEach(() => {
   localStorage.removeItem(LAST_VISIT_KEY)
+  localStorage.removeItem(PINNED_DECKS_KEY)
 })
 
 describe('CatalogPage', () => {
@@ -94,5 +96,24 @@ describe('CatalogPage', () => {
     await user.click(gridBtn)
     expect(gridBtn).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
+  })
+
+  it('pins a deck to the top of the queue', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <CatalogPage />
+      </MemoryRouter>,
+    )
+
+    const pinBtn = screen.getByRole('button', { name: /Закрепить Компьютерный жаргон/i })
+    await user.click(pinBtn)
+
+    const talks = screen.getAllByRole('link', { name: 'Доклад' })
+    expect(talks[0]).toHaveAttribute('href', '/p/kompyuternyy-zhargon/notes?s=1')
+    expect(screen.getByRole('button', { name: /Открепить Компьютерный жаргон/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 })
