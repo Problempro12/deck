@@ -77,4 +77,22 @@ describe('CatalogPage', () => {
     await user.type(screen.getByPlaceholderText(/Название или автор/i), 'zzz-нет-такого')
     expect(screen.getByText('Ничего')).toBeInTheDocument()
   })
+
+  it('switches between list and grid views', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <CatalogPage />
+      </MemoryRouter>,
+    )
+
+    const listBtn = screen.getByRole('button', { name: 'Список' })
+    const gridBtn = screen.getByRole('button', { name: 'Плитки' })
+    expect(listBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(gridBtn).toHaveAttribute('aria-pressed', 'false')
+
+    await user.click(gridBtn)
+    expect(gridBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
+  })
 })

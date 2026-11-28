@@ -7,6 +7,8 @@ import { readLastVisit } from '../lib/lastVisit'
 import { getTheme, getThemeAccent } from '../lib/themes'
 import { deckHasNotes } from '../types'
 
+type ViewMode = 'list' | 'grid'
+
 function slideWord(n: number): string {
   const mod10 = n % 10
   const mod100 = n % 100
@@ -18,6 +20,7 @@ function slideWord(n: number): string {
 export function CatalogPage() {
   const presentations = listPresentations()
   const [query, setQuery] = useState('')
+  const [view, setView] = useState<ViewMode>('list')
   const [lastVisit, setLastVisit] = useState(() => readLastVisit())
   const filterRef = useRef<HTMLInputElement>(null)
 
@@ -28,17 +31,36 @@ export function CatalogPage() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+      const inInput =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        filterRef.current?.focus()
         return
       }
-      event.preventDefault()
-      filterRef.current?.focus()
+
+      if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !inInput) {
+        event.preventDefault()
+        filterRef.current?.focus()
+        return
+      }
+
+      if (event.key === 'Escape' && document.activeElement === filterRef.current) {
+        setQuery('')
+        filterRef.current?.blur()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  const focusSearch = () => {
+    filterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    filterRef.current?.focus()
+  }
 
   const continueItem = useMemo(() => {
     if (!lastVisit) return null
@@ -57,87 +79,266 @@ export function CatalogPage() {
   }, [presentations, query])
 
   return (
-    <main className="catalog-ambient min-h-screen text-paper">
-      <div className="mx-auto w-full max-w-6xl px-6 py-8 sm:px-8 sm:py-10">
-        <nav className="mb-14 flex items-baseline justify-between gap-4">
-          <span className="font-display text-lg font-medium tracking-tight">Deck</span>
-          <span className="font-mono text-xs text-muted">deck.kpit.pw</span>
-        </nav>
-
-        <section className="rise-in grid gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)] lg:items-end lg:gap-14">
-          <div>
-            <p className="font-mono text-xs tracking-wide text-accent">сцена · проектор · телефон</p>
-            <h1 className="font-display mt-3 text-5xl leading-[1.02] font-medium tracking-tight sm:text-6xl lg:text-7xl">
+    <main className="catalog-ambient min-h-screen text-[#f5f5f7] selection:bg-white/20">
+      <div className="mx-auto w-full max-w-5xl px-5 pt-5 pb-24 sm:px-8 sm:pt-7">
+        {/* Floating Liquid Glass navigation bar */}
+        <header className="sticky top-4 z-30 flex justify-center">
+          <nav
+            aria-label="Навигация"
+            className="liquid-pill flex w-full max-w-xl items-center justify-between gap-2 rounded-full px-3 py-2 sm:px-4"
+          >
+            <a
+              href="#top"
+              className="rounded-full px-3 py-1 text-sm font-semibold tracking-tight text-white transition-colors hover:bg-white/[0.08]"
+            >
               Deck
-            </h1>
-            <p className="mt-2 font-display text-3xl leading-tight text-paper-dim sm:text-4xl">
-              Колоды для проектора
-            </p>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-paper-dim sm:text-lg">
-              Сцены для докладов. На компьютере — полноэкран, на телефоне — текст рядом.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            </a>
+
+            <div className="flex items-center gap-1">
               <a
                 href="#queue"
-                className="rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition-colors hover:bg-accent/90"
+                className="rounded-full px-3 py-1 text-xs font-medium text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white sm:text-sm"
               >
-                К очереди
+                Очередь
               </a>
-              <p className="font-mono text-xs text-muted">
-                <kbd className="rounded border border-hairline px-1.5 py-0.5 text-paper-dim">/</kbd> поиск
-              </p>
+              <span className="hidden text-xs text-white/25 sm:inline">·</span>
+              <span className="hidden px-2 font-mono text-[11px] text-white/45 sm:inline">
+                deck.kpit.pw
+              </span>
             </div>
-          </div>
 
-          <div className="rise-in-delay">
-            <StageMark subtitle="сцена готова" />
+            <button
+              type="button"
+              onClick={focusSearch}
+              className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs text-white/75 transition-colors hover:bg-white/[0.12] hover:text-white"
+            >
+              <span>Поиск</span>
+              <kbd className="font-mono text-[10px] text-white/45">⌘K</kbd>
+            </button>
+          </nav>
+        </header>
+
+        {/* Centered Apple-style Hero */}
+        <section id="top" className="rise-in mx-auto mt-14 max-w-3xl text-center sm:mt-20">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs font-medium tracking-wide text-white/65">
+            <span className="h-1.5 w-1.5 rounded-full bg-white/70" aria-hidden="true" />
+            Проектор · Телефон · Офлайн
+          </p>
+
+          <h1 className="apple-headline mt-6 text-6xl leading-[0.98] font-semibold tracking-[-0.045em] sm:text-7xl lg:text-8xl">
+            Deck
+          </h1>
+
+          <p className="mt-4 text-2xl leading-snug font-medium tracking-[-0.02em] text-white/80 sm:text-3xl">
+            Колоды для проектора
+          </p>
+
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/50 sm:text-lg">
+            На компьютере — слайды в полный экран. На телефоне — текст доклада с синхронизацией в реальном времени.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#queue"
+              className="apple-btn-primary rounded-full px-6 py-2.5 text-sm font-medium"
+            >
+              Открыть очередь
+            </a>
+            <button
+              type="button"
+              onClick={focusSearch}
+              className="liquid-btn rounded-full px-5 py-2.5 text-sm font-medium"
+            >
+              Найти колоду
+            </button>
           </div>
         </section>
 
+        {/* Liquid Glass Stage showcase (brand-only) */}
+        <section className="rise-in-delay mx-auto mt-12 max-w-4xl sm:mt-16">
+          <StageMark subtitle="сцена готова" />
+        </section>
+
+        {/* Continue capsule — appears only after visiting a deck */}
         {continueItem ? (
-          <section className="rise-in-delay mt-10">
+          <section className="rise-in-delay mx-auto mt-8 max-w-4xl">
             <Link
               to={`/p/${continueItem.meta.slug}?s=${continueItem.slide}`}
-              className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-ink-card/70 px-5 py-4 transition-colors hover:border-accent/40 hover:bg-ink-raised/80"
+              className="liquid-pill group flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4 transition-all hover:border-white/25 hover:bg-white/[0.09]"
             >
-              <div className="min-w-0">
-                <p className="font-mono text-xs tracking-wide text-accent">Продолжить</p>
-                <p className="mt-1 truncate text-lg font-medium text-paper group-hover:text-accent">
-                  {continueItem.meta.title}
-                </p>
+              <div className="flex min-w-0 items-center gap-3.5">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: getThemeAccent(continueItem.meta.theme),
+                    boxShadow: `0 0 12px ${getThemeAccent(continueItem.meta.theme)}80`,
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium tracking-wider text-white/45 uppercase">
+                    Продолжить
+                  </p>
+                  <p className="mt-0.5 truncate text-base font-medium text-white group-hover:text-white sm:text-lg">
+                    {continueItem.meta.title}
+                  </p>
+                </div>
               </div>
-              <p className="shrink-0 font-mono text-sm text-muted">
-                слайд {String(continueItem.slide).padStart(2, '0')}
-              </p>
+              <div className="flex shrink-0 items-center gap-2 font-mono text-xs text-white/60 sm:text-sm">
+                <span>слайд {String(continueItem.slide).padStart(2, '0')}</span>
+                <span className="transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+                  →
+                </span>
+              </div>
             </Link>
           </section>
         ) : null}
 
-        <section id="queue" className="mt-16 scroll-mt-8 sm:mt-20">
-          <div className="mb-5 flex flex-col gap-4 border-b border-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+        {/* Queue section */}
+        <section id="queue" className="mx-auto mt-20 max-w-4xl scroll-mt-24 sm:mt-24">
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-sm font-medium text-paper">Очередь</h2>
-              <p className="mt-1 font-mono text-xs text-muted">
-                {String(filtered.length).padStart(2, '0')} из {String(presentations.length).padStart(2, '0')}
+              <h2 className="text-2xl font-semibold tracking-[-0.025em] text-white">Очередь</h2>
+              <p className="mt-1 font-mono text-xs text-white/45">
+                {String(filtered.length).padStart(2, '0')} из{' '}
+                {String(presentations.length).padStart(2, '0')}
               </p>
             </div>
-            <label className="relative block w-full sm:max-w-xs">
-              <span className="sr-only">Фильтр колод</span>
-              <input
-                ref={filterRef}
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Название или автор…"
-                className="w-full rounded-md border border-hairline bg-ink-card/80 px-3 py-2 text-sm text-paper outline-none placeholder:text-muted focus:border-accent/50"
-              />
-            </label>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Spotlight search capsule */}
+              <label className="relative block flex-1 sm:w-64 sm:flex-none">
+                <span className="sr-only">Фильтр колод</span>
+                <input
+                  ref={filterRef}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Название или автор…"
+                  className="liquid-pill w-full rounded-full px-4 py-2 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/30"
+                />
+              </label>
+
+              {/* Apple Segmented Control */}
+              <div
+                role="group"
+                aria-label="Вид списка"
+                className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-0.5"
+              >
+                <button
+                  type="button"
+                  aria-pressed={view === 'list'}
+                  onClick={() => setView('list')}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                    view === 'list'
+                      ? 'bg-white/[0.15] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]'
+                      : 'text-white/55 hover:text-white/85'
+                  }`}
+                >
+                  Список
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={view === 'grid'}
+                  onClick={() => setView('grid')}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                    view === 'grid'
+                      ? 'bg-white/[0.15] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]'
+                      : 'text-white/55 hover:text-white/85'
+                  }`}
+                >
+                  Плитки
+                </button>
+              </div>
+            </div>
           </div>
 
           {filtered.length === 0 ? (
-            <p className="rounded-lg border border-hairline bg-ink-card/60 px-5 py-8 text-paper-dim">Ничего</p>
+            <div className="liquid-panel rounded-[24px] px-6 py-12 text-center text-sm text-white/55">
+              Ничего
+            </div>
+          ) : view === 'list' ? (
+            <div className="liquid-panel overflow-hidden rounded-[24px]">
+              <ul className="divide-y divide-white/[0.07]">
+                {filtered.map((item, i) => {
+                  const deck = getDeck(item.slug)
+                  const hasNotes = deck ? deckHasNotes(deck) : false
+                  const slideCount = deck?.slides.length ?? 0
+                  const accent = getThemeAccent(item.theme)
+                  const themeLabel = item.theme ? getTheme(item.theme).label : null
+
+                  return (
+                    <li
+                      key={item.slug}
+                      className="queue-rise group relative transition-colors hover:bg-white/[0.035]"
+                      style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
+                    >
+                      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-5 sm:gap-x-5 sm:px-6">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-125"
+                            style={{
+                              backgroundColor: accent,
+                              boxShadow: `0 0 10px ${accent}66`,
+                            }}
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono text-xs text-white/40 tabular-nums">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <Link
+                            to={`/p/${item.slug}?s=1`}
+                            className="block truncate text-base font-medium tracking-[-0.015em] text-white/95 transition-colors group-hover:text-white sm:text-lg"
+                          >
+                            {item.title}
+                          </Link>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/45 sm:text-sm">
+                            {themeLabel ? <span>{themeLabel}</span> : null}
+                            <span aria-hidden="true">·</span>
+                            <time dateTime={item.date}>{formatPresentationDate(item.date)}</time>
+                            {slideCount > 0 ? (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {slideCount} {slideWord(slideCount)}
+                                </span>
+                              </>
+                            ) : null}
+                          </div>
+                          {item.description ? (
+                            <p className="mt-1 truncate text-xs text-white/55 sm:text-sm">
+                              {item.description}
+                            </p>
+                          ) : null}
+                        </div>
+
+                        <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center">
+                          <Link
+                            to={`/p/${item.slug}?s=1`}
+                            className="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                          >
+                            Слайды
+                          </Link>
+                          {hasNotes ? (
+                            <Link
+                              to={`/p/${item.slug}/notes?s=1`}
+                              className="apple-btn-primary rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+                            >
+                              Доклад
+                            </Link>
+                          ) : null}
+                        </div>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           ) : (
-            <ul>
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((item, i) => {
                 const deck = getDeck(item.slug)
                 const hasNotes = deck ? deckHasNotes(deck) : false
@@ -148,56 +349,71 @@ export function CatalogPage() {
                 return (
                   <li
                     key={item.slug}
-                    className="queue-rise border-b border-hairline"
-                    style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
+                    className="queue-rise liquid-panel group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 transition-all hover:border-white/22 hover:bg-white/[0.06]"
+                    style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
                   >
-                    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 py-5 sm:gap-x-6">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: accent }}
-                          aria-hidden="true"
-                        />
-                        <span className="font-mono text-sm text-accent tabular-nums">
-                          {String(i + 1).padStart(2, '0')}
-                        </span>
-                      </div>
-                      <div className="min-w-0">
-                        <Link
-                          to={`/p/${item.slug}?s=1`}
-                          className="block truncate text-lg font-medium text-paper transition-colors hover:text-accent sm:text-xl"
-                        >
-                          {item.title}
-                        </Link>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                          {themeLabel ? <span>{themeLabel}</span> : null}
-                          <time dateTime={item.date}>{formatPresentationDate(item.date)}</time>
-                          {slideCount > 0 ? (
-                            <span>
-                              {slideCount} {slideWord(slideCount)}
-                            </span>
-                          ) : null}
+                    {/* subtle top theme light */}
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-0 h-0.5 opacity-80"
+                      style={{
+                        background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
+                      }}
+                    />
+
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: accent }}
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono text-xs text-white/45">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
                         </div>
-                        {item.description ? (
-                          <p className="mt-1 truncate text-sm text-paper-dim">{item.description}</p>
+                        {slideCount > 0 ? (
+                          <span className="font-mono text-[11px] text-white/40">
+                            {slideCount} {slideWord(slideCount)}
+                          </span>
                         ) : null}
                       </div>
-                      <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center">
+
+                      <Link
+                        to={`/p/${item.slug}?s=1`}
+                        className="mt-3 block text-base leading-snug font-medium tracking-[-0.015em] text-white/95 group-hover:text-white"
+                      >
+                        {item.title}
+                      </Link>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-white/45">
+                        {themeLabel ? <span>{themeLabel}</span> : null}
+                        <span aria-hidden="true">·</span>
+                        <time dateTime={item.date}>{formatPresentationDate(item.date)}</time>
+                      </div>
+
+                      {item.description ? (
+                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/55">
+                          {item.description}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="mt-5 flex items-center gap-2 pt-3 border-t border-white/[0.07]">
+                      <Link
+                        to={`/p/${item.slug}?s=1`}
+                        className="liquid-btn flex-1 rounded-full py-1.5 text-center text-xs font-medium"
+                      >
+                        Слайды
+                      </Link>
+                      {hasNotes ? (
                         <Link
-                          to={`/p/${item.slug}?s=1`}
-                          className="rounded-md border border-hairline px-3 py-2 text-sm transition-colors hover:bg-ink-raised"
+                          to={`/p/${item.slug}/notes?s=1`}
+                          className="apple-btn-primary flex-1 rounded-full py-1.5 text-center text-xs font-medium"
                         >
-                          Слайды
+                          Доклад
                         </Link>
-                        {hasNotes ? (
-                          <Link
-                            to={`/p/${item.slug}/notes?s=1`}
-                            className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-ink transition-colors hover:bg-accent/90"
-                          >
-                            Доклад
-                          </Link>
-                        ) : null}
-                      </div>
+                      ) : null}
                     </div>
                   </li>
                 )
