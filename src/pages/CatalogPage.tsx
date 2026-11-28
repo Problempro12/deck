@@ -69,7 +69,7 @@ export function CatalogPage() {
   const syncHealth = useSyncHealth()
 
   useEffect(() => {
-    document.title = 'Deck — колоды для проектора'
+    document.title = 'Deck — презентации для проектора'
     setLastVisit(readLastVisit())
   }, [])
 
@@ -198,7 +198,7 @@ export function CatalogPage() {
           </h1>
 
           <p className="mt-4 text-2xl leading-snug font-medium tracking-[-0.02em] text-white/80 sm:text-3xl">
-            Колоды для проектора
+            Презентации для проектора
           </p>
 
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/50 sm:text-lg">
@@ -217,7 +217,7 @@ export function CatalogPage() {
               onClick={focusSearch}
               className="liquid-btn rounded-full px-5 py-2.5 text-sm font-medium"
             >
-              Найти колоду
+              Найти презентацию
             </button>
           </div>
         </section>
@@ -277,7 +277,7 @@ export function CatalogPage() {
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Spotlight search capsule */}
               <label className="relative block flex-1 sm:w-64 sm:flex-none">
-                <span className="sr-only">Фильтр колод</span>
+                <span className="sr-only">Фильтр презентаций</span>
                 <input
                   ref={filterRef}
                   type="search"

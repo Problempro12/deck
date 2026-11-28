@@ -9,13 +9,13 @@ export const welcomeDeck: DeckDefinition = {
   date: '2026-11-19',
   aspect: '16:9',
   theme,
-  description: 'Демо-колода: полноэкран, лазер, обзор слайдов, офлайн',
+  description: 'Демо-презентация: полноэкран, лазер, обзор слайдов, офлайн',
   slides: [
     {
       id: 'title',
       content: (
-        <SlideShell theme={theme} eyebrow="deck.kpit.pw" title="Колоды для вузовского проектора">
-          <p>Открой очередь, выбери колоду, выйди в полный экран — и показывай.</p>
+        <SlideShell theme={theme} eyebrow="deck.kpit.pw" title="Презентации для вузовского проектора">
+          <p>Открой очередь, выбери презентацию, выйди в полный экран — и показывай.</p>
         </SlideShell>
       ),
     },
@@ -36,7 +36,7 @@ export const welcomeDeck: DeckDefinition = {
       content: (
         <SlideShell theme={theme} title="Сцена 16:9">
           <p>
-            Кадр держит формат проектора. Тема колоды задаёт свет: dark academic, light seminar или
+            Кадр держит формат проектора. Тема презентации задаёт свет: dark academic, light seminar или
             code demo.
           </p>
         </SlideShell>

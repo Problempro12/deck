@@ -47,7 +47,7 @@ const presentations: PresentationMeta[] = [
     date: '2026-11-19',
     aspect: '16:9',
     theme: 'dark-academic',
-    description: 'Демо-колода: полноэкран, лазер, обзор слайдов, офлайн',
+    description: 'Демо-презентация: полноэкран, лазер, обзор слайдов, офлайн',
   },
 ]
 

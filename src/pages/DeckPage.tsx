@@ -78,14 +78,14 @@ export function DeckPage() {
       <div className="absolute top-3 right-4 left-4 z-10 flex items-center justify-between gap-2">
         <Link
           to="/"
-          className="rounded-md border border-hairline bg-ink-card/90 px-2.5 py-1 font-mono text-xs text-paper-dim transition-colors hover:text-paper"
+          className="liquid-pill rounded-full px-3.5 py-1.5 text-xs font-medium text-white/80 transition-colors hover:text-white"
         >
           ← Очередь
         </Link>
         {deckHasNotes(deck) ? (
           <Link
             to={notesHref}
-            className="rounded-md bg-accent px-2.5 py-1 text-xs font-medium text-accent-ink transition-colors hover:bg-accent/90"
+            className="apple-btn-primary rounded-full px-3.5 py-1.5 text-xs font-medium"
           >
             Доклад на телефон
           </Link>

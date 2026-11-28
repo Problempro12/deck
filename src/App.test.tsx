@@ -12,6 +12,6 @@ describe('App', () => {
     )
 
     expect(screen.getByRole('heading', { name: /^Deck$/i })).toBeInTheDocument()
-    expect(screen.getByText(/Колоды для проектора/i)).toBeInTheDocument()
+    expect(screen.getByText(/Презентации для проектора/i)).toBeInTheDocument()
   })
 })

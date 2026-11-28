@@ -20,7 +20,7 @@ describe('CatalogPage', () => {
     )
 
     expect(screen.getByRole('heading', { name: /^Deck$/i })).toBeInTheDocument()
-    expect(screen.getByText(/Колоды для проектора/i)).toBeInTheDocument()
+    expect(screen.getByText(/Презентации для проектора/i)).toBeInTheDocument()
     expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
     expect(screen.getByText('Добро пожаловать в Deck')).toBeInTheDocument()
     expect(screen.getAllByText(/2026/).length).toBeGreaterThanOrEqual(2)
