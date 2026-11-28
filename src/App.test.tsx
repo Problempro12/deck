@@ -11,6 +11,7 @@ describe('App', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: /Колоды/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Deck$/i })).toBeInTheDocument()
+    expect(screen.getByText(/Колоды для проектора/i)).toBeInTheDocument()
   })
 })

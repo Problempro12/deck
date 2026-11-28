@@ -1,7 +1,13 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { LAST_VISIT_KEY, writeLastVisit } from '../lib/lastVisit'
 import { CatalogPage } from './CatalogPage'
+
+afterEach(() => {
+  localStorage.removeItem(LAST_VISIT_KEY)
+})
 
 describe('CatalogPage', () => {
   it('shows presentation titles and dates in the cue sheet', () => {
@@ -11,7 +17,8 @@ describe('CatalogPage', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: /Колоды/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /^Deck$/i })).toBeInTheDocument()
+    expect(screen.getByText(/Колоды для проектора/i)).toBeInTheDocument()
     expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
     expect(screen.getByText('Добро пожаловать в Deck')).toBeInTheDocument()
     expect(screen.getAllByText(/2026/).length).toBeGreaterThanOrEqual(2)
@@ -27,7 +34,47 @@ describe('CatalogPage', () => {
     expect(
       screen.getByRole('link', { name: /Экономические последствия/ }),
     ).toBeInTheDocument()
+    expect(screen.getAllByText(/\d+ слайд/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText(/Кочергин А\. С\./).length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('shows continue when last visit matches a deck', () => {
+    writeLastVisit({ slug: 'welcome', slide: 2, at: Date.now() })
+    render(
+      <MemoryRouter>
+        <CatalogPage />
+      </MemoryRouter>,
+    )
+
+    const cont = screen.getByRole('link', { name: /Продолжить/i })
+    expect(cont).toHaveAttribute('href', '/p/welcome?s=2')
+  })
+
+  it('hides continue for unknown slug', () => {
+    writeLastVisit({ slug: 'missing-deck', slide: 1, at: Date.now() })
+    render(
+      <MemoryRouter>
+        <CatalogPage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByRole('link', { name: /Продолжить/i })).not.toBeInTheDocument()
+  })
+
+  it('filters the queue by title', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <CatalogPage />
+      </MemoryRouter>,
+    )
+
+    await user.type(screen.getByPlaceholderText(/Название или автор/i), 'жаргон')
+    expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
+    expect(screen.queryByText('Добро пожаловать в Deck')).not.toBeInTheDocument()
+
+    await user.clear(screen.getByPlaceholderText(/Название или автор/i))
+    await user.type(screen.getByPlaceholderText(/Название или автор/i), 'zzz-нет-такого')
+    expect(screen.getByText('Ничего')).toBeInTheDocument()
   })
 })
-
-

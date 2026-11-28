@@ -10,6 +10,8 @@ export type DeckThemeId =
 export type DeckTheme = {
   id: DeckThemeId
   label: string
+  /** Hex accent for catalog dots and chrome outside the stage shell */
+  accent: string
   shell: string
   eyebrow: string
   title: string
@@ -21,6 +23,7 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
   'dark-academic': {
     id: 'dark-academic',
     label: 'Dark academic',
+    accent: '#e2b13c',
     shell: 'bg-[#0b0d14] text-[#eef0f5]',
     eyebrow: 'text-[#e2b13c]',
     title: 'text-[#eef0f5]',
@@ -30,6 +33,7 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
   'light-seminar': {
     id: 'light-seminar',
     label: 'Light seminar',
+    accent: '#8a6a12',
     shell: 'bg-[#f5f7fa] text-[#111827]',
     eyebrow: 'text-[#8a6a12]',
     title: 'text-[#111827]',
@@ -39,6 +43,7 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
   'code-demo': {
     id: 'code-demo',
     label: 'Code demo',
+    accent: '#5eead4',
     shell: 'bg-[#07080d] text-[#e6edf7]',
     eyebrow: 'text-[#5eead4]',
     title: 'text-[#e6edf7]',
@@ -48,6 +53,7 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
   'loss-ledger': {
     id: 'loss-ledger',
     label: 'Loss ledger',
+    accent: '#ff5a3c',
     shell: 'bg-[#121916] text-[#f3efe4]',
     eyebrow: 'text-[#ff5a3c]',
     title: 'text-[#f3efe4]',
@@ -57,6 +63,7 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
   'court-gold': {
     id: 'court-gold',
     label: 'Court gold',
+    accent: '#e4c27a',
     shell: 'bg-[#16110d] text-[#f6f0e6]',
     eyebrow: 'text-[#e4c27a]',
     title: 'text-[#f6f0e6]',
@@ -66,6 +73,7 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
   'north-frost': {
     id: 'north-frost',
     label: 'North frost',
+    accent: '#9fd0ff',
     shell: 'bg-[#070d1c] text-[#e7eef8]',
     eyebrow: 'text-[#9fd0ff]',
     title: 'text-[#e7eef8]',
@@ -75,6 +83,7 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
   'iron-pair': {
     id: 'iron-pair',
     label: 'Iron pair',
+    accent: '#e0a45a',
     shell: 'bg-[#14110e] text-[#f4efe6]',
     eyebrow: 'text-[#e0a45a]',
     title: 'text-[#f4efe6]',
@@ -85,4 +94,8 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
 
 export function getTheme(id: DeckThemeId | undefined): DeckTheme {
   return DECK_THEMES[id ?? 'dark-academic']
+}
+
+export function getThemeAccent(id: DeckThemeId | undefined): string {
+  return getTheme(id).accent
 }

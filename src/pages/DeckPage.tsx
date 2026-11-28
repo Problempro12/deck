@@ -4,6 +4,7 @@ import { SlideStage } from '../components/SlideStage'
 import { getDeck } from '../decks/registry'
 import { useLinkLamp } from '../hooks/useLinkLamp'
 import { useSlideSync } from '../hooks/useSlideSync'
+import { writeLastVisit } from '../lib/lastVisit'
 import { parseSlideParam, toSlideParam } from '../lib/slideIndex'
 import { deckHasNotes } from '../types'
 import { NotFoundPage } from './NotFoundPage'
@@ -60,6 +61,11 @@ export function DeckPage() {
     setMeta('og:description', description, 'property')
     setMeta('og:url', `https://deck.kpit.pw/p/${deck.slug}`, 'property')
   }, [deck])
+
+  useEffect(() => {
+    if (!deck || total <= 0) return
+    writeLastVisit({ slug: deck.slug, slide: index + 1, at: Date.now() })
+  }, [deck, index, total])
 
   if (!deck) {
     return <NotFoundPage />
