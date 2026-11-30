@@ -2,6 +2,14 @@ import type { PresentationMeta } from '../types'
 
 const presentations: PresentationMeta[] = [
   {
+    slug: 'prezident-rf',
+    title: 'Президент Российской Федерации и его полномочия',
+    date: '2026-11-30',
+    aspect: '16:9',
+    theme: 'state-seal',
+    description: 'Основы российской государственности · Кочергин А. С. · ММ-26-1 · доклад 10–12 минут',
+  },
+  {
     slug: 'speranskiy-arakcheev',
     title: 'Два антагониста: М. М. Сперанский и А. А. Аракчеев',
     date: '2026-11-27',

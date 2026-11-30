@@ -1,5 +1,6 @@
 import type { DeckDefinition } from '../types'
 import { alexanderDeck } from './aleksandr-i'
+import { presidentDeck } from './prezident-rf'
 import { pairDeck } from './speranskiy-arakcheev'
 import { catherineDeck } from './ekaterina-nauka'
 import { disasterDeck } from './katastrofy-ekonomika'
@@ -13,6 +14,7 @@ const decks: Record<string, DeckDefinition> = {
   [catherineDeck.slug]: catherineDeck,
   [alexanderDeck.slug]: alexanderDeck,
   [pairDeck.slug]: pairDeck,
+  [presidentDeck.slug]: presidentDeck,
 }
 
 export function getDeck(slug: string): DeckDefinition | undefined {

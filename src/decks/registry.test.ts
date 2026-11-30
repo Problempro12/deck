@@ -51,6 +51,17 @@ describe('getDeck', () => {
     expect(deck?.slides.at(-1)?.notes).toMatch(/Томсинов/)
   })
 
+  it('returns the President RF powers deck with duplicated Gorny title slide', () => {
+    const deck = getDeck('prezident-rf')
+    expect(deck?.theme).toBe('state-seal')
+    expect(deck?.slides.length).toBe(13)
+    expect(deck?.slides[0]?.id).toBe('title')
+    expect(deck?.slides.at(-1)?.id).toBe('title-end')
+    expect(deck?.slides[0]?.notes).toMatch(/Кочергин/)
+    expect(deck?.slides[0]?.notes).toMatch(/ММ-26-1/)
+    expect(deck?.slides.at(-2)?.notes).toMatch(/Авакьян/)
+  })
+
   it('returns undefined for unknown slug', () => {
     expect(getDeck('no-such-deck')).toBeUndefined()
   })

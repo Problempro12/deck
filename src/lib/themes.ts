@@ -6,6 +6,7 @@ export type DeckThemeId =
   | 'court-gold'
   | 'north-frost'
   | 'iron-pair'
+  | 'state-seal'
 
 export type DeckTheme = {
   id: DeckThemeId
@@ -89,6 +90,16 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
     title: 'text-[#f4efe6]',
     body: 'text-[#cbbba6]',
     stageChrome: 'bg-[#0e0c0a] text-[#f4efe6]',
+  },
+  'state-seal': {
+    id: 'state-seal',
+    label: 'State seal',
+    accent: '#d8b26a',
+    shell: 'bg-[#0b1323] text-[#f4f6fa]',
+    eyebrow: 'text-[#d8b26a]',
+    title: 'text-[#f4f6fa]',
+    body: 'text-[#b8c4d9]',
+    stageChrome: 'bg-[#070d18] text-[#f4f6fa]',
   },
 }
 

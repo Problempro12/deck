@@ -20,6 +20,7 @@ describe('getThemeAccent', () => {
     'court-gold': '#e4c27a',
     'north-frost': '#9fd0ff',
     'iron-pair': '#e0a45a',
+    'state-seal': '#d8b26a',
   }
 
   it('returns the hex for every theme', () => {
