@@ -9,12 +9,25 @@ function speak(id: keyof typeof disasterTalk) {
   return { noteTitle: entry.title, notes: entry.notes }
 }
 
+function GornyMark({ corner = 'right' }: { corner?: 'left' | 'right' }) {
+  return (
+    <img
+      src="/katastrofy/gorny-logo.png"
+      alt="Герб Горного университета"
+      className={`pointer-events-none absolute top-4 z-20 h-16 w-auto object-contain sm:top-5 sm:h-[4.25rem] ${
+        corner === 'right' ? 'right-5 sm:right-6' : 'left-5 sm:left-6'
+      }`}
+    />
+  )
+}
+
 function Frame({ children, flush = false }: { children: ReactNode; flush?: boolean }) {
   return (
     <div
-      className={`relative flex h-full flex-col overflow-hidden bg-[#121916] text-[#f3efe4] ${flush ? '' : 'px-10 py-8 sm:px-12 sm:py-9'}`}
+      className={`relative flex h-full flex-col overflow-hidden bg-[#121916] text-[#f3efe4] ${flush ? '' : 'px-10 py-8 pr-24 sm:px-12 sm:py-9 sm:pr-28'}`}
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1.5 bg-[#ff5a3c]" />
+      <GornyMark />
       {children}
     </div>
   )
@@ -73,7 +86,7 @@ export const disasterDeck: DeckDefinition = {
   date: '2026-11-24',
   aspect: '16:9',
   theme,
-  description: 'Тимкина М. И. · НТ-26-4 · доклад 10–12 минут',
+  description: 'Тимкина М. И. · НТ-26-4',
   slides: [
     {
       id: 'title',
@@ -83,7 +96,7 @@ export const disasterDeck: DeckDefinition = {
           <div className="grid h-full grid-cols-[1.12fr_0.88fr]">
             <div className="flex flex-col justify-between px-12 py-9">
               <div>
-                <Kicker>доклад · 10–12 минут</Kicker>
+                <Kicker>Санкт-Петербургский горный университет</Kicker>
                 <h1 className="font-brief mt-4 max-w-xl text-6xl leading-[0.98] font-medium tracking-tight">
                   Экономические
                   <span className="mt-2 block text-[#c9c2b2]">последствия</span>

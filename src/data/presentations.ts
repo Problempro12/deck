@@ -39,7 +39,7 @@ const presentations: PresentationMeta[] = [
     date: '2026-11-24',
     aspect: '16:9',
     theme: 'loss-ledger',
-    description: 'Тимкина М. И. · НТ-26-4 · доклад 10–12 минут',
+    description: 'Тимкина М. И. · НТ-26-4',
   },
   {
     slug: 'kompyuternyy-zhargon',
