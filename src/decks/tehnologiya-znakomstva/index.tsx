@@ -13,6 +13,32 @@ function speak(id: keyof typeof acquaintanceTalk) {
   return { noteTitle: entry.noteTitle, notes: entry.notes }
 }
 
+function Shot({
+  src,
+  alt,
+  className = '',
+  caption,
+}: {
+  src: string
+  alt: string
+  className?: string
+  caption?: string
+}) {
+  return (
+    <figure
+      className={`relative overflow-hidden rounded-3xl border ${className}`}
+      style={{ borderColor: line, background: '#d9e3ea' }}
+    >
+      <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      {caption ? (
+        <figcaption className="absolute right-3 bottom-3 rounded-full bg-white/90 px-3 py-1 font-mono text-[10px] tracking-wide text-[#104862]">
+          {caption}
+        </figcaption>
+      ) : null}
+    </figure>
+  )
+}
+
 /** Фирменный титул Горного — как в презентации про Президента, автор Тимкина. */
 function GornyTitleSlide() {
   return (
@@ -180,17 +206,27 @@ export const acquaintanceDeck: DeckDefinition = {
       ...speak('plan'),
       content: (
         <Frame>
-          <Kicker>01 · план</Kicker>
-          <H>Что разберём</H>
-          <Rows
-            items={[
-              { title: 'Жанр', text: 'Знакомство как речевая ситуация и три функции в деловом общении.' },
-              { title: 'Формулы', text: 'Нейтральные, официальные и неофициальные формулы; выбор по статусу.' },
-              { title: 'Этапы', text: 'Контакт → представление → связка → переход к делу.' },
-              { title: 'Самопрезентация', text: 'Гофман, стратегии Джонса — Питтмана, практические приёмы.' },
-              { title: 'Разбор', text: 'Удачный диалог с конференции и типичные промахи.' },
-            ]}
-          />
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>01 · план</Kicker>
+              <H>Что разберём</H>
+              <Rows
+                items={[
+                  { title: 'Жанр', text: 'Знакомство как речевая ситуация и три функции.' },
+                  { title: 'Формулы', text: 'Нейтральные, официальные и неофициальные.' },
+                  { title: 'Этапы', text: 'Контакт → представление → связка → дело.' },
+                  { title: 'Самопрезентация', text: 'Гофман, стратегии, практические приёмы.' },
+                  { title: 'Разбор', text: 'Диалог с конференции и типичные промахи.' },
+                ]}
+              />
+            </div>
+            <Shot
+              src="/znakomstvo/meeting.jpg"
+              alt="Деловая встреча за столом"
+              className="h-full min-h-0"
+              caption="деловая встреча"
+            />
+          </div>
         </Frame>
       ),
     },
@@ -201,28 +237,31 @@ export const acquaintanceDeck: DeckDefinition = {
         <Frame>
           <Kicker>02 · речевой жанр</Kicker>
           <H>Не случайный эпизод, а жанр</H>
-          <div className="mt-5 grid min-h-0 flex-1 grid-cols-3 gap-4">
-            {[
-              ['Контактная', 'Установить первичную связь между незнакомыми людьми'],
-              ['Информативная', 'Обменять минимум сведений: имя, роль, организация'],
-              ['Этикетная', 'Показать уважение к статусу и обстановке'],
-            ].map(([t, d]) => (
-              <Card key={t} className="flex h-full flex-col justify-between">
-                <div>
+          <div className="mt-4 grid min-h-0 flex-1 grid-cols-[0.95fr_1.05fr] gap-5">
+            <Shot
+              src="/znakomstvo/handshake.jpg"
+              alt="Рукопожатие при знакомстве"
+              className="h-full min-h-0"
+              caption="первый контакт"
+            />
+            <div className="flex min-h-0 flex-col gap-3">
+              {[
+                ['Контактная', 'Установить первичную связь между незнакомыми людьми'],
+                ['Информативная', 'Обменять минимум сведений: имя, роль, организация'],
+                ['Этикетная', 'Показать уважение к статусу и обстановке'],
+              ].map(([t, d]) => (
+                <Card key={t} className="flex min-h-0 flex-1 flex-col justify-center">
                   <p className="font-mono text-sm" style={{ color: ink }}>
                     функция
                   </p>
-                  <p className="font-display mt-3 text-3xl leading-tight font-semibold">{t}</p>
-                  <p className="mt-4 text-xl leading-snug" style={{ color: muted }}>
+                  <p className="font-display mt-1 text-3xl leading-tight font-semibold">{t}</p>
+                  <p className="mt-2 text-xl leading-snug" style={{ color: muted }}>
                     {d}
                   </p>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              ))}
+            </div>
           </div>
-          <p className="mt-4 text-xl leading-snug" style={{ color: muted }}>
-            Структура жанра: приветствие → представление → обмен репликами → переход к деловой теме.
-          </p>
         </Frame>
       ),
     },
@@ -261,28 +300,38 @@ export const acquaintanceDeck: DeckDefinition = {
       ...speak('stages'),
       content: (
         <Frame>
-          <Kicker>04 · этапы</Kicker>
-          <H>Последовательность, которую нельзя ломать</H>
-          <Rows
-            items={[
-              {
-                title: 'Контакт',
-                text: 'Приветствие и зрительный контакт задают тон всего разговора.',
-              },
-              {
-                title: 'Представление',
-                text: 'Имя, должность, организация. Младший по статусу — первым; посредник задаёт порядок сам.',
-              },
-              {
-                title: 'Связка',
-                text: 'Минимум сведений и короткая светская реплика перед делом.',
-              },
-              {
-                title: 'Дело',
-                text: 'Переход к теме. Скачок без связки ломает контакт; затяжка съедает время.',
-              },
-            ]}
-          />
+          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-6">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>04 · этапы</Kicker>
+              <H>Последовательность, которую нельзя ломать</H>
+              <Rows
+                items={[
+                  {
+                    title: 'Контакт',
+                    text: 'Приветствие и зрительный контакт задают тон.',
+                  },
+                  {
+                    title: 'Представление',
+                    text: 'Имя, должность, организация. Младший по статусу — первым.',
+                  },
+                  {
+                    title: 'Связка',
+                    text: 'Минимум сведений и короткая светская реплика.',
+                  },
+                  {
+                    title: 'Дело',
+                    text: 'Переход к теме. Скачок без связки ломает контакт.',
+                  },
+                ]}
+              />
+            </div>
+            <Shot
+              src="/znakomstvo/networking.jpg"
+              alt="Нетворкинг на деловом мероприятии"
+              className="h-full min-h-0"
+              caption="нетворкинг"
+            />
+          </div>
         </Frame>
       ),
     },
@@ -293,38 +342,41 @@ export const acquaintanceDeck: DeckDefinition = {
         <Frame>
           <Kicker>05 · представление</Kicker>
           <H>Себя, через посредника, с именем</H>
-          <div className="mt-5 grid min-h-0 flex-1 grid-cols-2 gap-4">
-            <Card className="flex h-full flex-col justify-between">
-              <div>
+          <div className="mt-4 grid min-h-0 flex-1 grid-cols-[0.9fr_1.1fr] gap-5">
+            <Shot
+              src="/znakomstvo/badge.jpg"
+              alt="Бейдж с именем на конференции"
+              className="h-full min-h-0"
+              caption="имя на виду"
+            />
+            <div className="flex min-h-0 flex-col gap-3">
+              <Card className="flex min-h-0 flex-1 flex-col justify-center">
                 <p className="font-mono text-sm" style={{ color: ink }}>
                   способ 1
                 </p>
-                <p className="font-display mt-2 text-4xl font-semibold">Самопредставление</p>
-                <p className="mt-4 text-2xl leading-snug" style={{ color: muted }}>
+                <p className="font-display mt-1 text-3xl font-semibold">Самопредставление</p>
+                <p className="mt-3 text-xl leading-snug" style={{ color: muted }}>
                   Имя, должность, организация и при необходимости цель обращения.
                 </p>
-              </div>
-            </Card>
-            <Card className="flex h-full flex-col justify-between">
-              <div>
+              </Card>
+              <Card className="flex min-h-0 flex-1 flex-col justify-center">
                 <p className="font-mono text-sm" style={{ color: ink }}>
                   способ 2
                 </p>
-                <p className="font-display mt-2 text-4xl font-semibold">Через третье лицо</p>
-                <p className="mt-4 text-2xl leading-snug" style={{ color: muted }}>
+                <p className="font-display mt-1 text-3xl font-semibold">Через третье лицо</p>
+                <p className="mt-3 text-xl leading-snug" style={{ color: muted }}>
                   «Позвольте представить вам нашего коллегу…». Посредник выбирает формулу и статус.
                 </p>
-              </div>
-            </Card>
-            <Card className="col-span-2 flex items-center gap-6">
-              <p className="font-display shrink-0 text-3xl font-semibold" style={{ color: ink }}>
-                Правило имени
-              </p>
-              <p className="text-2xl leading-snug" style={{ color: muted }}>
-                Сразу повторить: «Очень приятно, Анна Сергеевна» — и использовать в первой реплике.
-                Это вежливость и способ запомнить.
-              </p>
-            </Card>
+              </Card>
+              <Card className="flex items-center gap-4">
+                <p className="font-display shrink-0 text-2xl font-semibold" style={{ color: ink }}>
+                  Правило имени
+                </p>
+                <p className="text-lg leading-snug" style={{ color: muted }}>
+                  Сразу повторить: «Очень приятно, Анна Сергеевна» — и использовать в первой реплике.
+                </p>
+              </Card>
+            </div>
           </div>
         </Frame>
       ),
@@ -336,24 +388,28 @@ export const acquaintanceDeck: DeckDefinition = {
         <Frame>
           <Kicker>06 · невербалика</Kicker>
           <H>До двух третей первого впечатления</H>
-          <div className="mt-5 grid min-h-0 flex-1 grid-cols-[1fr_1.1fr] gap-5">
-            <div
-              className="flex flex-col justify-center rounded-3xl px-8 py-8 text-white"
-              style={{ background: ink }}
-            >
-              <p className="font-display text-7xl leading-none">≈ 2/3</p>
-              <p className="mt-4 text-2xl leading-snug text-white/85">
-                первого впечатления дают невербальные сигналы, а не сами слова представления
-              </p>
+          <div className="mt-4 grid min-h-0 flex-1 grid-cols-[1fr_1.05fr] gap-5">
+            <div className="relative min-h-0 overflow-hidden rounded-3xl" style={{ background: ink }}>
+              <img
+                src="/znakomstvo/handshake2.jpg"
+                alt="Деловое рукопожатие"
+                className="absolute inset-0 h-full w-full object-cover opacity-45"
+              />
+              <div className="relative z-10 flex h-full flex-col justify-end p-7 text-white">
+                <p className="font-display text-7xl leading-none">≈ 2/3</p>
+                <p className="mt-4 text-2xl leading-snug text-white/90">
+                  первого впечатления дают невербальные сигналы, а не сами слова представления
+                </p>
+              </div>
             </div>
-            <div className="flex flex-col gap-3">
+            <div className="flex min-h-0 flex-col gap-3">
               {[
                 ['Взгляд', 'Устойчивый зрительный контакт без давления'],
                 ['Поза', 'Открытая, без скрещённых рук и отворота корпуса'],
                 ['Тон', 'Спокойный, согласованный с формулой радости знакомства'],
                 ['Рука', 'Рукопожатие умеренной силы + улыбка и имя'],
               ].map(([t, d]) => (
-                <Card key={t} className="flex flex-1 items-center gap-4">
+                <Card key={t} className="flex min-h-0 flex-1 items-center gap-4">
                   <span className="font-display w-24 shrink-0 text-2xl font-semibold" style={{ color: ink }}>
                     {t}
                   </span>
@@ -374,41 +430,40 @@ export const acquaintanceDeck: DeckDefinition = {
         <Frame>
           <Kicker>07 · самопрезентация</Kicker>
           <H>Ядро технологии знакомства</H>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-[1.05fr_0.95fr] gap-5">
-            <Card className="flex flex-col justify-between">
-              <div>
+          <div className="mt-4 grid min-h-0 flex-1 grid-cols-[1fr_1fr] gap-5">
+            <Shot
+              src="/znakomstvo/speaker.jpg"
+              alt="Выступление и самопрезентация"
+              className="h-full min-h-0"
+              caption="сцена и роль"
+            />
+            <div className="flex min-h-0 flex-col gap-3">
+              <Card className="flex min-h-0 flex-[1.2] flex-col justify-center">
                 <p className="font-mono text-sm" style={{ color: ink }}>
                   Гофман
                 </p>
-                <p className="font-display mt-2 text-3xl leading-tight font-semibold">
-                  Встреча как сцена
-                </p>
-                <p className="mt-4 text-xl leading-snug" style={{ color: muted }}>
+                <p className="font-display mt-1 text-3xl leading-tight font-semibold">Встреча как сцена</p>
+                <p className="mt-3 text-xl leading-snug" style={{ color: muted }}>
                   Человек выбирает «сцену», «роль» и средства выражения, рассчитывая на реакцию
-                  партнёра. Самопрезентация — управление этим впечатлением.
+                  партнёра.
                 </p>
-              </div>
-            </Card>
-            <div className="flex flex-col gap-3">
-              <Card className="flex flex-1 flex-col justify-center">
+              </Card>
+              <Card className="flex min-h-0 flex-1 flex-col justify-center">
                 <p className="font-display text-2xl font-semibold" style={{ color: ink }}>
                   Инграциация
                 </p>
-                <p className="mt-2 text-xl" style={{ color: muted }}>
-                  Доброжелательность и согласие — стремление нравиться без угодливости.
+                <p className="mt-1 text-lg" style={{ color: muted }}>
+                  Доброжелательность без угодливости.
                 </p>
               </Card>
-              <Card className="flex flex-1 flex-col justify-center">
+              <Card className="flex min-h-0 flex-1 flex-col justify-center">
                 <p className="font-display text-2xl font-semibold" style={{ color: ink }}>
                   Самопродвижение
                 </p>
-                <p className="mt-2 text-xl" style={{ color: muted }}>
-                  Сообщение о компетентности — без похвальбы и длинного списка регалий.
+                <p className="mt-1 text-lg" style={{ color: muted }}>
+                  Компетентность без похвальбы и списка регалий.
                 </p>
               </Card>
-              <p className="font-mono text-sm" style={{ color: muted }}>
-                Джонс и Питтман: пять стратегий; в деле базовые — эти две.
-              </p>
             </div>
           </div>
         </Frame>
@@ -419,28 +474,38 @@ export const acquaintanceDeck: DeckDefinition = {
       ...speak('techniques'),
       content: (
         <Frame>
-          <Kicker>08 · приёмы</Kicker>
-          <H>Короткий рабочий набор</H>
-          <Rows
-            items={[
-              {
-                title: 'Я-тезис',
-                text: 'Одно предложение: имя, сфера и ценность. «Я помогаю предприятиям снижать энергозатраты».',
-              },
-              {
-                title: 'Эмпатия',
-                text: 'Интерес к задачам собеседника, вопрос вместо монолога о себе.',
-              },
-              {
-                title: 'Уместность',
-                text: 'Формула под статус, возраст и обстановку — без сдвига регистра.',
-              },
-              {
-                title: 'Мера',
-                text: 'Ни ложная скромность, ни самоуверенный перечень заслуг.',
-              },
-            ]}
-          />
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>08 · приёмы</Kicker>
+              <H>Короткий рабочий набор</H>
+              <Rows
+                items={[
+                  {
+                    title: 'Я-тезис',
+                    text: 'Одно предложение: имя, сфера и ценность для партнёра.',
+                  },
+                  {
+                    title: 'Эмпатия',
+                    text: 'Интерес к задачам собеседника вместо монолога о себе.',
+                  },
+                  {
+                    title: 'Уместность',
+                    text: 'Формула под статус, возраст и обстановку.',
+                  },
+                  {
+                    title: 'Мера',
+                    text: 'Ни ложная скромность, ни перечень заслуг.',
+                  },
+                ]}
+              />
+            </div>
+            <Shot
+              src="/znakomstvo/conversation.jpg"
+              alt="Разговор двух коллег"
+              className="h-full min-h-0"
+              caption="эмпатия в диалоге"
+            />
+          </div>
         </Frame>
       ),
     },
@@ -451,53 +516,59 @@ export const acquaintanceDeck: DeckDefinition = {
         <Frame>
           <Kicker>09 · разбор</Kicker>
           <H>Диалог на конференции</H>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-[1.15fr_0.85fr] gap-4">
-            <Card className="flex h-full flex-col justify-between overflow-hidden">
-              <div className="space-y-3 text-lg leading-snug sm:text-xl">
-                <p>
-                  <span className="font-semibold" style={{ color: ink }}>
-                    Е.:
-                  </span>{' '}
-                  Добрый день! Меня зовут Екатерина Морозова, руководитель проекта в «Векторе».
-                  Разрешите представиться.
-                </p>
-                <p>
-                  <span className="font-semibold" style={{ color: ink }}>
-                    А.:
-                  </span>{' '}
-                  Здравствуйте, Екатерина! Алексей Крылов, директор по развитию «Прогресса». Очень
-                  приятно.
-                </p>
-                <p>
-                  <span className="font-semibold" style={{ color: ink }}>
-                    Е.:
-                  </span>{' '}
-                  Очень приятно, Алексей Иванович. Слушала ваш доклад — убедительный пример внедрения.
-                </p>
-                <p>
-                  <span className="font-semibold" style={{ color: ink }}>
-                    А.:
-                  </span>{' '}
-                  Может, обменяемся контактами?
-                </p>
+          <div className="mt-4 grid min-h-0 flex-1 grid-cols-[0.85fr_1.15fr] gap-4">
+            <Shot
+              src="/znakomstvo/conference.jpg"
+              alt="Участники деловой конференции"
+              className="h-full min-h-0"
+              caption="конференция"
+            />
+            <div className="flex min-h-0 flex-col gap-3">
+              <Card className="flex min-h-0 flex-[1.4] flex-col justify-center overflow-hidden">
+                <div className="space-y-2.5 text-base leading-snug sm:text-lg">
+                  <p>
+                    <span className="font-semibold" style={{ color: ink }}>
+                      Е.:
+                    </span>{' '}
+                    Меня зовут Екатерина Морозова, руководитель проекта в «Векторе».
+                  </p>
+                  <p>
+                    <span className="font-semibold" style={{ color: ink }}>
+                      А.:
+                    </span>{' '}
+                    Алексей Крылов, директор по развитию «Прогресса». Очень приятно.
+                  </p>
+                  <p>
+                    <span className="font-semibold" style={{ color: ink }}>
+                      Е.:
+                    </span>{' '}
+                    Очень приятно, Алексей Иванович. Слушала ваш доклад…
+                  </p>
+                  <p>
+                    <span className="font-semibold" style={{ color: ink }}>
+                      А.:
+                    </span>{' '}
+                    Может, обменяемся контактами?
+                  </p>
+                </div>
+              </Card>
+              <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
+                {[
+                  ['Полная формула', 'Имя + должность + организация'],
+                  ['Повтор имени', '«Алексей Иванович»'],
+                  ['Комплимент', 'Ссылка на конкретный доклад'],
+                  ['Переход', 'Обмен контактами'],
+                ].map(([t, d]) => (
+                  <Card key={t} className="flex flex-col justify-center">
+                    <p className="font-display text-lg font-semibold" style={{ color: ink }}>
+                      {t}
+                    </p>
+                    <p className="mt-1 text-sm leading-snug" style={{ color: muted }}>
+                      {d}
+                    </p>
+                  </Card>
+                ))}
               </div>
-            </Card>
-            <div className="flex flex-col gap-3">
-              {[
-                ['Полная формула', 'Имя + должность + организация'],
-                ['Повтор имени', '«Алексей Иванович» — запоминание и уважение'],
-                ['Комплимент', 'Ссылка на конкретный доклад, не общая лесть'],
-                ['Переход', 'Обмен контактами = знакомство состоялось'],
-              ].map(([t, d]) => (
-                <Card key={t} className="flex flex-1 flex-col justify-center">
-                  <p className="font-display text-xl font-semibold" style={{ color: ink }}>
-                    {t}
-                  </p>
-                  <p className="mt-1 text-lg leading-snug" style={{ color: muted }}>
-                    {d}
-                  </p>
-                </Card>
-              ))}
             </div>
           </div>
         </Frame>
@@ -508,29 +579,37 @@ export const acquaintanceDeck: DeckDefinition = {
       ...speak('mistakes'),
       content: (
         <Frame>
-          <Kicker>10 · промахи</Kicker>
-          <H>Что ломает первое впечатление</H>
-          <div className="mt-5 grid min-h-0 flex-1 grid-cols-2 gap-3">
-            {[
-              ['Без имени', '«Я от компании такого-то» — собеседнику не к кому обратиться'],
-              ['Регалии', 'Длинный список заслуг вместо одного ясного тезиса'],
-              ['Нет ответа', 'Вас представили — а вы не представились в ответ'],
-              ['Фамильярность', 'Неверный регистр к старшему по статусу или возрасту'],
-              ['Рассогласование', 'Слова рады, поза и тон закрыты'],
-              ['Сразу просьба', 'Дело без контактной фазы — давление вместо знакомства'],
-            ].map(([t, d], i) => (
-              <Card key={t} className="flex items-center gap-4">
-                <span className="font-mono text-lg" style={{ color: ink }}>
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <p className="font-display text-2xl font-semibold">{t}</p>
-                  <p className="mt-1 text-lg leading-snug" style={{ color: muted }}>
-                    {d}
-                  </p>
-                </div>
-              </Card>
-            ))}
+          <div className="grid h-full min-h-0 grid-cols-[0.9fr_1.1fr] gap-5">
+            <Shot
+              src="/znakomstvo/eyecontact.jpg"
+              alt="Деловой разговор глаз в глаз"
+              className="h-full min-h-0"
+              caption="согласованность каналов"
+            />
+            <div className="flex min-h-0 flex-col">
+              <Kicker>10 · промахи</Kicker>
+              <H>Что ломает первое впечатление</H>
+              <div className="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-3">
+                {[
+                  ['Без имени', '«Я от компании…» — не к кому обратиться'],
+                  ['Регалии', 'Длинный список вместо одного тезиса'],
+                  ['Нет ответа', 'Вас представили — вы молчите'],
+                  ['Фамильярность', 'Неверный регистр к старшему'],
+                  ['Рассогласование', 'Слова рады, поза закрыта'],
+                  ['Сразу просьба', 'Дело без контактной фазы'],
+                ].map(([t, d], i) => (
+                  <Card key={t} className="flex min-h-0 flex-col justify-center">
+                    <p className="font-mono text-sm" style={{ color: ink }}>
+                      {String(i + 1).padStart(2, '0')}
+                    </p>
+                    <p className="font-display mt-1 text-xl font-semibold">{t}</p>
+                    <p className="mt-1 text-sm leading-snug" style={{ color: muted }}>
+                      {d}
+                    </p>
+                  </Card>
+                ))}
+              </div>
+            </div>
           </div>
         </Frame>
       ),
@@ -540,32 +619,42 @@ export const acquaintanceDeck: DeckDefinition = {
       ...speak('conclusions'),
       content: (
         <Frame>
-          <Kicker>11 · итог</Kicker>
-          <H>Пять положений</H>
-          <Rows
-            items={[
-              {
-                title: 'Технология',
-                text: 'Знакомство — управляемая последовательность этапов, а не бытовой случай.',
-              },
-              {
-                title: 'Структура',
-                text: 'Контакт, представление, связка, переход к делу — у каждого этапа свои формулы.',
-              },
-              {
-                title: 'Ядро',
-                text: 'Самопрезентация сочетает стремление нравиться и самопродвижение.',
-              },
-              {
-                title: 'Успех',
-                text: 'Полная формула, повтор имени, конкретный комплимент, уместный переход.',
-              },
-              {
-                title: 'Провал',
-                text: 'Нет имени, многословие, фамильярность, рассогласование слов и тела.',
-              },
-            ]}
-          />
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>11 · итог</Kicker>
+              <H>Пять положений</H>
+              <Rows
+                items={[
+                  {
+                    title: 'Технология',
+                    text: 'Управляемая последовательность этапов, а не случай.',
+                  },
+                  {
+                    title: 'Структура',
+                    text: 'Контакт, представление, связка, переход к делу.',
+                  },
+                  {
+                    title: 'Ядро',
+                    text: 'Самопрезентация: нравиться + самопродвижение.',
+                  },
+                  {
+                    title: 'Успех',
+                    text: 'Полная формула, имя, комплимент, уместный переход.',
+                  },
+                  {
+                    title: 'Провал',
+                    text: 'Нет имени, многословие, фамильярность, рассогласование.',
+                  },
+                ]}
+              />
+            </div>
+            <Shot
+              src="/znakomstvo/coffee.jpg"
+              alt="Неформальное деловое знакомство за кофе"
+              className="h-full min-h-0"
+              caption="контакт состоялся"
+            />
+          </div>
         </Frame>
       ),
     },
@@ -576,7 +665,10 @@ export const acquaintanceDeck: DeckDefinition = {
         <Frame>
           <Kicker>12 · источники</Kicker>
           <H>Литература</H>
-          <ul className="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-x-8 gap-y-0 text-lg leading-snug" style={{ color: muted }}>
+          <ul
+            className="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-x-8 gap-y-0 text-lg leading-snug"
+            style={{ color: muted }}
+          >
             {[
               'Гофман И. Представление себя другим в повседневной жизни. М., 2000.',
               'Иссерс О. С. Речевое воздействие. М.: Флинта: Наука, 2011.',
