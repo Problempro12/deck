@@ -62,6 +62,16 @@ describe('getDeck', () => {
     expect(deck?.slides.at(-2)?.notes).toMatch(/Авакьян/)
   })
 
+  it('returns the acquaintance technology deck for Timkina', () => {
+    const deck = getDeck('tehnologiya-znakomstva')
+    expect(deck?.theme).toBe('light-gorny')
+    expect(deck?.slides.length).toBeGreaterThanOrEqual(12)
+    expect(deck?.slides[0]?.id).toBe('title')
+    expect(deck?.slides[0]?.notes).toMatch(/Тимкина/)
+    expect(deck?.slides[0]?.notes).toMatch(/НТ-26-4/)
+    expect(deck?.slides.at(-1)?.notes).toMatch(/Гофман/)
+  })
+
   it('returns undefined for unknown slug', () => {
     expect(getDeck('no-such-deck')).toBeUndefined()
   })

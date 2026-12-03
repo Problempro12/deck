@@ -21,6 +21,7 @@ describe('getThemeAccent', () => {
     'north-frost': '#9fd0ff',
     'iron-pair': '#e0a45a',
     'state-seal': '#d8b26a',
+    'light-gorny': '#104862',
   }
 
   it('returns the hex for every theme', () => {

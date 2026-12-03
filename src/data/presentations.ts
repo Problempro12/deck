@@ -2,6 +2,14 @@ import type { PresentationMeta } from '../types'
 
 const presentations: PresentationMeta[] = [
   {
+    slug: 'tehnologiya-znakomstva',
+    title: 'Технология знакомства',
+    date: '2026-12-04',
+    aspect: '16:9',
+    theme: 'light-gorny',
+    description: 'Риторика и деловой этикет · Тимкина М. И. · НТ-26-4',
+  },
+  {
     slug: 'prezident-rf',
     title: 'Президент Российской Федерации и его полномочия',
     date: '2026-11-30',

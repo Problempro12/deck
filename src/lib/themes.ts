@@ -7,6 +7,7 @@ export type DeckThemeId =
   | 'north-frost'
   | 'iron-pair'
   | 'state-seal'
+  | 'light-gorny'
 
 export type DeckTheme = {
   id: DeckThemeId
@@ -100,6 +101,16 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
     title: 'text-[#f4f6fa]',
     body: 'text-[#b8c4d9]',
     stageChrome: 'bg-[#070d18] text-[#f4f6fa]',
+  },
+  'light-gorny': {
+    id: 'light-gorny',
+    label: 'Light Gorny',
+    accent: '#104862',
+    shell: 'bg-[#f4f7fa] text-[#102536]',
+    eyebrow: 'text-[#104862]',
+    title: 'text-[#102536]',
+    body: 'text-[#3d5363]',
+    stageChrome: 'bg-[#e8eef3] text-[#102536]',
   },
 }
 

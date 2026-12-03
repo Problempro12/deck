@@ -5,6 +5,7 @@ import { pairDeck } from './speranskiy-arakcheev'
 import { catherineDeck } from './ekaterina-nauka'
 import { disasterDeck } from './katastrofy-ekonomika'
 import { jargonDeck } from './kompyuternyy-zhargon'
+import { acquaintanceDeck } from './tehnologiya-znakomstva'
 import { welcomeDeck } from './welcome'
 
 const decks: Record<string, DeckDefinition> = {
@@ -15,6 +16,7 @@ const decks: Record<string, DeckDefinition> = {
   [alexanderDeck.slug]: alexanderDeck,
   [pairDeck.slug]: pairDeck,
   [presidentDeck.slug]: presidentDeck,
+  [acquaintanceDeck.slug]: acquaintanceDeck,
 }
 
 export function getDeck(slug: string): DeckDefinition | undefined {
