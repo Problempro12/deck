@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CatalogFooter } from '../components/CatalogFooter'
 import { StageMark } from '../components/StageMark'
 import {
   formatPresentationDate,
@@ -649,6 +650,8 @@ export function CatalogPage() {
             </div>
           )}
         </section>
+
+        <CatalogFooter />
       </div>
     </main>
   )

@@ -147,6 +147,21 @@ body {
   background: #ffffff;
 }
 
+.catalog-footer-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition:
+    color 180ms var(--ease-out),
+    background-size 220ms var(--ease-out);
+}
+
+.catalog-footer-link:hover {
+  color: #ffffff;
+  background-size: 100% 1px;
+}
+
 @keyframes stage-glow-drift {
   0%,
   100% {

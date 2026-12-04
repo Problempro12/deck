@@ -21,6 +21,13 @@ describe('CatalogPage', () => {
 
     expect(screen.getByRole('heading', { name: /^Deck$/i })).toBeInTheDocument()
     expect(screen.getByText(/Презентации для проектора/i)).toBeInTheDocument()
+    expect(screen.getByText('Кочергин Александр')).toBeInTheDocument()
+    const auvroLinks = screen.getAllByRole('link', { name: /auvro/i })
+    expect(auvroLinks.some((link) => link.getAttribute('href') === 'https://auvro.ru')).toBe(true)
+    expect(screen.getByRole('link', { name: /hello@auvro\.ru/i })).toHaveAttribute(
+      'href',
+      'mailto:hello@auvro.ru',
+    )
     expect(screen.getByRole('heading', { name: 'История России' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Экономика' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Демо' })).toBeInTheDocument()
