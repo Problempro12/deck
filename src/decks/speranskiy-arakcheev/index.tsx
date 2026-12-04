@@ -11,12 +11,23 @@ function speak(id: keyof typeof pairTalk) {
   return { noteTitle: entry.title, notes: entry.notes }
 }
 
+function GornyMark() {
+  return (
+    <img
+      src="/gorny/logo.png"
+      alt="Герб Горного университета"
+      className="pointer-events-none absolute top-4 right-5 z-20 h-14 w-auto object-contain opacity-95 sm:top-5 sm:right-7 sm:h-16"
+    />
+  )
+}
+
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-[#14110e] text-[#f4efe6]">
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1" style={{ background: ink }} />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-1" style={{ background: brass }} />
-      <div className="relative flex h-full flex-col px-10 py-6 sm:px-12 sm:py-7">{children}</div>
+      <GornyMark />
+      <div className="relative flex h-full flex-col px-10 py-6 pr-24 sm:px-12 sm:py-7 sm:pr-28">{children}</div>
     </div>
   )
 }

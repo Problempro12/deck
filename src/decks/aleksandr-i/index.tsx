@@ -9,6 +9,16 @@ function speak(id: keyof typeof alexanderTalk) {
   return { noteTitle: entry.title, notes: entry.notes }
 }
 
+function GornyMark() {
+  return (
+    <img
+      src="/gorny/logo.png"
+      alt="Герб Горного университета"
+      className="pointer-events-none absolute top-4 right-5 z-40 h-14 w-auto object-contain opacity-95 sm:top-5 sm:right-6 sm:h-16"
+    />
+  )
+}
+
 function Frame({
   children,
   tone = 'ice',
@@ -21,7 +31,8 @@ function Frame({
     <div className={`ax-live relative flex h-full flex-col overflow-hidden text-[#e7eef8] ${bg}`}>
       <div className="ax-beam pointer-events-none absolute inset-y-0 left-0 z-20 w-1/4" />
       {tone === 'guilt' ? <div className="ax-ignite pointer-events-none absolute inset-0 z-20" /> : null}
-      <div className="relative z-10 flex h-full flex-col px-10 py-7 sm:px-12 sm:py-8">{children}</div>
+      <GornyMark />
+      <div className="relative z-10 flex h-full flex-col px-10 py-7 pr-24 sm:px-12 sm:py-8 sm:pr-28">{children}</div>
       <div className="pointer-events-none absolute inset-y-0 left-0 z-30 w-1 bg-[#9fd0ff]" />
     </div>
   )

@@ -9,12 +9,25 @@ function speak(id: keyof typeof catherineTalk) {
   return { noteTitle: entry.title, notes: entry.notes }
 }
 
+function GornyMark() {
+  return (
+    <img
+      src="/gorny/logo.png"
+      alt="Герб Горного университета"
+      className="pointer-events-none absolute top-4 right-5 z-20 h-14 w-auto object-contain opacity-95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:top-5 sm:right-6 sm:h-16"
+    />
+  )
+}
+
 function Frame({ children, flush = false }: { children: ReactNode; flush?: boolean }) {
   return (
     <div
-      className={`relative flex h-full flex-col overflow-hidden bg-[#16110d] text-[#f6f0e6] ${flush ? '' : 'px-10 py-7 sm:px-12 sm:py-8'}`}
+      className={`relative flex h-full flex-col overflow-hidden bg-[#16110d] text-[#f6f0e6] ${
+        flush ? '' : 'px-10 py-7 pr-24 sm:px-12 sm:py-8 sm:pr-28'
+      }`}
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1.5 bg-[#e4c27a]" />
+      <GornyMark />
       {children}
     </div>
   )
