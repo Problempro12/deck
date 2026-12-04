@@ -157,7 +157,9 @@ export const presidentDeck: DeckDefinition = {
   date: '2026-11-30',
   aspect: '16:9',
   theme: 'state-seal',
-  description: 'Основы российской государственности · Кочергин А. С. · ММ-26-1 · доклад 10–12 минут',
+  subjectId: 'statehood',
+  description:
+    'Основы российской государственности · Кочергин А. С. · ММ-26-1 · доклад 10–12 минут',
   slides: [
     // 1. Титул (из шаблона Горного)
     {

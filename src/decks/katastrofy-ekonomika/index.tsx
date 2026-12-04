@@ -86,7 +86,8 @@ export const disasterDeck: DeckDefinition = {
   date: '2026-11-24',
   aspect: '16:9',
   theme,
-  description: 'Тимкина М. И. · НТ-26-4',
+  subjectId: 'economics',
+  description: 'Экономика · Тимкина М. И. · НТ-26-4',
   slides: [
     {
       id: 'title',

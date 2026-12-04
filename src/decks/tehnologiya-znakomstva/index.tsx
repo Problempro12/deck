@@ -194,6 +194,7 @@ export const acquaintanceDeck: DeckDefinition = {
   date: '2026-12-04',
   aspect: '16:9',
   theme: 'light-gorny',
+  subjectId: 'rhetoric',
   description: 'Риторика и деловой этикет · Тимкина М. И. · НТ-26-4',
   slides: [
     {

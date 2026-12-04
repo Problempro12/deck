@@ -55,6 +55,7 @@ export const jargonDeck: DeckDefinition = {
   date: '2026-11-20',
   aspect: '16:9',
   theme,
+  subjectId: 'russian',
   description: 'Русский язык как государственный · Кочергин А. С. · ММ-26-1',
   slides: [
     {

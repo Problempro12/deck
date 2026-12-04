@@ -9,6 +9,7 @@ export const welcomeDeck: DeckDefinition = {
   date: '2026-11-19',
   aspect: '16:9',
   theme,
+  subjectId: 'demo',
   description: 'Демо-презентация: полноэкран, лазер, обзор слайдов, офлайн',
   slides: [
     {

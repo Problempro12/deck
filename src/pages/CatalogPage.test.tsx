@@ -12,7 +12,7 @@ afterEach(() => {
 })
 
 describe('CatalogPage', () => {
-  it('shows presentation titles and dates in the cue sheet', () => {
+  it('shows presentation titles, dates and subject shelves', () => {
     render(
       <MemoryRouter>
         <CatalogPage />
@@ -21,12 +21,15 @@ describe('CatalogPage', () => {
 
     expect(screen.getByRole('heading', { name: /^Deck$/i })).toBeInTheDocument()
     expect(screen.getByText(/Презентации для проектора/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'История России' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Экономика' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Демо' })).toBeInTheDocument()
     expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
     expect(screen.getByText('Добро пожаловать в Deck')).toBeInTheDocument()
     expect(screen.getAllByText(/2026/).length).toBeGreaterThanOrEqual(2)
-    expect(screen.getByText('01')).toBeInTheDocument()
+    expect(screen.getAllByText('01').length).toBeGreaterThanOrEqual(1)
     const talks = screen.getAllByRole('link', { name: 'Доклад' })
-    expect(talks[0]).toHaveAttribute('href', '/p/tehnologiya-znakomstva/notes?s=1')
+    expect(talks[0]).toHaveAttribute('href', '/p/speranskiy-arakcheev/notes?s=1')
     expect(screen.getByRole('link', { name: /Технология знакомства/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Президент Российской Федерации/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Сперанский/ })).toBeInTheDocument()
@@ -40,6 +43,33 @@ describe('CatalogPage', () => {
     ).toBeInTheDocument()
     expect(screen.getAllByText(/\d+ слайд/).length).toBeGreaterThanOrEqual(1)
     expect(screen.getAllByText(/Кочергин А\. С\./).length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('filters the queue by subject chip', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <CatalogPage />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Экономика' }))
+    expect(screen.getByRole('link', { name: /Экономические последствия/ })).toBeInTheDocument()
+    expect(screen.queryByText('Добро пожаловать в Deck')).not.toBeInTheDocument()
+    expect(screen.queryByText('Компьютерный жаргон')).not.toBeInTheDocument()
+  })
+
+  it('filters by subject name in search', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <CatalogPage />
+      </MemoryRouter>,
+    )
+
+    await user.type(screen.getByPlaceholderText(/Название, автор или предмет/i), 'риторика')
+    expect(screen.getByText('Технология знакомства')).toBeInTheDocument()
+    expect(screen.queryByText('Добро пожаловать в Deck')).not.toBeInTheDocument()
   })
 
   it('shows continue when last visit matches a deck', () => {
@@ -73,12 +103,12 @@ describe('CatalogPage', () => {
       </MemoryRouter>,
     )
 
-    await user.type(screen.getByPlaceholderText(/Название или автор/i), 'жаргон')
+    await user.type(screen.getByPlaceholderText(/Название, автор или предмет/i), 'жаргон')
     expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
     expect(screen.queryByText('Добро пожаловать в Deck')).not.toBeInTheDocument()
 
-    await user.clear(screen.getByPlaceholderText(/Название или автор/i))
-    await user.type(screen.getByPlaceholderText(/Название или автор/i), 'zzz-нет-такого')
+    await user.clear(screen.getByPlaceholderText(/Название, автор или предмет/i))
+    await user.type(screen.getByPlaceholderText(/Название, автор или предмет/i), 'zzz-нет-такого')
     expect(screen.getByText('Ничего')).toBeInTheDocument()
   })
 
@@ -100,7 +130,7 @@ describe('CatalogPage', () => {
     expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
   })
 
-  it('pins a deck to the top of the queue', async () => {
+  it('pins a deck into the pinned shelf', async () => {
     const user = userEvent.setup()
     render(
       <MemoryRouter>
@@ -111,6 +141,7 @@ describe('CatalogPage', () => {
     const pinBtn = screen.getByRole('button', { name: /Закрепить Компьютерный жаргон/i })
     await user.click(pinBtn)
 
+    expect(screen.getByRole('heading', { name: 'Закреплено' })).toBeInTheDocument()
     const talks = screen.getAllByRole('link', { name: 'Доклад' })
     expect(talks[0]).toHaveAttribute('href', '/p/kompyuternyy-zhargon/notes?s=1')
     expect(screen.getByRole('button', { name: /Открепить Компьютерный жаргон/i })).toHaveAttribute(

@@ -1,15 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { StageMark } from '../components/StageMark'
-import { formatPresentationDate, listPresentations } from '../data/presentations'
+import {
+  formatPresentationDate,
+  getSubject,
+  listPresentations,
+  SUBJECTS,
+} from '../data/presentations'
 import { getDeck } from '../decks/registry'
 import { useSyncHealth, type SyncHealth } from '../hooks/useSyncHealth'
 import { readLastVisit } from '../lib/lastVisit'
 import { readPinnedDecks, togglePinnedDeck, writePinnedDecks } from '../lib/pinnedDecks'
 import { getTheme, getThemeAccent } from '../lib/themes'
-import { deckHasNotes } from '../types'
+import { deckHasNotes, type PresentationMeta, type SubjectId } from '../types'
 
 type ViewMode = 'list' | 'grid'
+type SubjectFilter = 'all' | SubjectId
+
+type QueueSection = {
+  id: string
+  title: string
+  items: PresentationMeta[]
+}
 
 function slideWord(n: number): string {
   const mod10 = n % 10
@@ -59,10 +71,216 @@ function syncMeta(status: SyncHealth): { dotClass: string; title: string; label:
   }
 }
 
+function sortPinnedFirst(items: PresentationMeta[], pinned: string[]): PresentationMeta[] {
+  if (pinned.length === 0) return items
+  const pinSet = new Set(pinned)
+  return [...items.filter((item) => pinSet.has(item.slug)), ...items.filter((item) => !pinSet.has(item.slug))]
+}
+
+function ListRow({
+  item,
+  index,
+  pinned,
+  onTogglePin,
+}: {
+  item: PresentationMeta
+  index: number
+  pinned: string[]
+  onTogglePin: (slug: string) => void
+}) {
+  const deck = getDeck(item.slug)
+  const hasNotes = deck ? deckHasNotes(deck) : false
+  const slideCount = deck?.slides.length ?? 0
+  const accent = getThemeAccent(item.theme)
+  const themeLabel = item.theme ? getTheme(item.theme).label : null
+  const isPinned = pinned.includes(item.slug)
+
+  return (
+    <li
+      className="queue-rise group relative transition-colors hover:bg-white/[0.035]"
+      style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+    >
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-5 sm:gap-x-5 sm:px-6">
+        <div className="flex items-center gap-3">
+          <span
+            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-125"
+            style={{
+              backgroundColor: accent,
+              boxShadow: `0 0 10px ${accent}66`,
+            }}
+            aria-hidden="true"
+          />
+          <span className="font-mono text-xs text-white/40 tabular-nums">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+        </div>
+
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <Link
+              to={`/p/${item.slug}?s=1`}
+              className="block truncate text-base font-medium tracking-[-0.015em] text-white/95 transition-colors group-hover:text-white sm:text-lg"
+            >
+              {item.title}
+            </Link>
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/45 sm:text-sm">
+            {themeLabel ? <span>{themeLabel}</span> : null}
+            <span aria-hidden="true">·</span>
+            <time dateTime={item.date}>{formatPresentationDate(item.date)}</time>
+            {slideCount > 0 ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {slideCount} {slideWord(slideCount)}
+                </span>
+              </>
+            ) : null}
+          </div>
+          {item.description ? (
+            <p className="mt-1 truncate text-xs text-white/55 sm:text-sm">{item.description}</p>
+          ) : null}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onTogglePin(item.slug)}
+            aria-pressed={isPinned}
+            aria-label={isPinned ? `Открепить ${item.title}` : `Закрепить ${item.title}`}
+            title={isPinned ? 'Открепить' : 'Закрепить сверху'}
+            className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
+              isPinned
+                ? 'border-white/25 bg-white/15 text-white'
+                : 'border-transparent text-white/30 opacity-70 hover:border-white/15 hover:bg-white/[0.08] hover:text-white group-hover:opacity-100'
+            }`}
+          >
+            <PinIcon active={isPinned} />
+          </button>
+          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
+            <Link
+              to={`/p/${item.slug}?s=1`}
+              className="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+            >
+              Слайды
+            </Link>
+            {hasNotes ? (
+              <Link
+                to={`/p/${item.slug}/notes?s=1`}
+                className="apple-btn-primary rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
+              >
+                Доклад
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function GridCard({
+  item,
+  index,
+  pinned,
+  onTogglePin,
+}: {
+  item: PresentationMeta
+  index: number
+  pinned: string[]
+  onTogglePin: (slug: string) => void
+}) {
+  const deck = getDeck(item.slug)
+  const hasNotes = deck ? deckHasNotes(deck) : false
+  const slideCount = deck?.slides.length ?? 0
+  const accent = getThemeAccent(item.theme)
+  const themeLabel = item.theme ? getTheme(item.theme).label : null
+  const isPinned = pinned.includes(item.slug)
+
+  return (
+    <li
+      className="queue-rise liquid-panel group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 transition-all hover:border-white/22 hover:bg-white/[0.06]"
+      style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+    >
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-0.5 opacity-80"
+        style={{
+          background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
+        }}
+      />
+
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} aria-hidden="true" />
+            <span className="font-mono text-xs text-white/45">{String(index + 1).padStart(2, '0')}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {slideCount > 0 ? (
+              <span className="font-mono text-[11px] text-white/40">
+                {slideCount} {slideWord(slideCount)}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => onTogglePin(item.slug)}
+              aria-pressed={isPinned}
+              aria-label={isPinned ? `Открепить ${item.title}` : `Закрепить ${item.title}`}
+              title={isPinned ? 'Открепить' : 'Закрепить сверху'}
+              className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all ${
+                isPinned
+                  ? 'border-white/25 bg-white/15 text-white'
+                  : 'border-transparent text-white/35 hover:border-white/15 hover:bg-white/[0.08] hover:text-white'
+              }`}
+            >
+              <PinIcon active={isPinned} />
+            </button>
+          </div>
+        </div>
+
+        <Link
+          to={`/p/${item.slug}?s=1`}
+          className="mt-3 block text-base leading-snug font-medium tracking-[-0.015em] text-white/95 group-hover:text-white"
+        >
+          {item.title}
+        </Link>
+
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-white/45">
+          {themeLabel ? <span>{themeLabel}</span> : null}
+          <span aria-hidden="true">·</span>
+          <time dateTime={item.date}>{formatPresentationDate(item.date)}</time>
+        </div>
+
+        {item.description ? (
+          <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/55">{item.description}</p>
+        ) : null}
+      </div>
+
+      <div className="mt-5 flex items-center gap-2 border-t border-white/[0.07] pt-3">
+        <Link
+          to={`/p/${item.slug}?s=1`}
+          className="liquid-btn flex-1 rounded-full py-1.5 text-center text-xs font-medium"
+        >
+          Слайды
+        </Link>
+        {hasNotes ? (
+          <Link
+            to={`/p/${item.slug}/notes?s=1`}
+            className="apple-btn-primary flex-1 rounded-full py-1.5 text-center text-xs font-medium"
+          >
+            Доклад
+          </Link>
+        ) : null}
+      </div>
+    </li>
+  )
+}
+
 export function CatalogPage() {
   const presentations = listPresentations()
   const [query, setQuery] = useState('')
   const [view, setView] = useState<ViewMode>('list')
+  const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('all')
   const [lastVisit, setLastVisit] = useState(() => readLastVisit())
   const [pinned, setPinned] = useState<string[]>(() => readPinnedDecks())
   const filterRef = useRef<HTMLInputElement>(null)
@@ -123,26 +341,52 @@ export function CatalogPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const base = q
-      ? presentations.filter((item) => {
-          const hay = `${item.title} ${item.description ?? ''}`.toLowerCase()
-          return hay.includes(q)
-        })
-      : presentations
+    return presentations.filter((item) => {
+      if (subjectFilter !== 'all' && item.subjectId !== subjectFilter) return false
+      if (!q) return true
+      const subjectLabel = getSubject(item.subjectId).label.toLowerCase()
+      const hay = `${item.title} ${item.description ?? ''} ${subjectLabel}`.toLowerCase()
+      return hay.includes(q)
+    })
+  }, [presentations, query, subjectFilter])
 
-    if (pinned.length === 0) return base
+  const sections = useMemo((): QueueSection[] => {
+    if (filtered.length === 0) return []
+
+    if (subjectFilter !== 'all') {
+      const subject = getSubject(subjectFilter)
+      return [{ id: subject.id, title: subject.label, items: sortPinnedFirst(filtered, pinned) }]
+    }
+
     const pinSet = new Set(pinned)
-    const pinnedItems = base.filter((item) => pinSet.has(item.slug))
-    const regularItems = base.filter((item) => !pinSet.has(item.slug))
-    return [...pinnedItems, ...regularItems]
-  }, [presentations, query, pinned])
+    const result: QueueSection[] = []
+    const pinnedItems = filtered.filter((item) => pinSet.has(item.slug))
+    if (pinnedItems.length > 0) {
+      result.push({ id: 'pinned', title: 'Закреплено', items: pinnedItems })
+    }
+
+    for (const subject of SUBJECTS) {
+      const items = filtered.filter((item) => item.subjectId === subject.id && !pinSet.has(item.slug))
+      if (items.length === 0) continue
+      result.push({ id: subject.id, title: subject.label, items })
+    }
+    return result
+  }, [filtered, pinned, subjectFilter])
 
   const syncInfo = syncMeta(syncHealth)
+
+  const indexedSections = useMemo(() => {
+    let offset = 0
+    return sections.map((section) => {
+      const withIndex = section.items.map((item, i) => ({ item, index: offset + i }))
+      offset += section.items.length
+      return { ...section, withIndex }
+    })
+  }, [sections])
 
   return (
     <main className="catalog-ambient min-h-screen text-[#f5f5f7] selection:bg-white/20">
       <div className="mx-auto w-full max-w-5xl px-5 pt-5 pb-24 sm:px-8 sm:pt-7">
-        {/* Floating Liquid Glass navigation bar */}
         <header className="sticky top-4 z-30 flex justify-center">
           <nav
             aria-label="Навигация"
@@ -186,7 +430,6 @@ export function CatalogPage() {
           </nav>
         </header>
 
-        {/* Centered Apple-style Hero */}
         <section id="top" className="rise-in mx-auto mt-14 max-w-3xl text-center sm:mt-20">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs font-medium tracking-wide text-white/65">
             <span className="h-1.5 w-1.5 rounded-full bg-white/70" aria-hidden="true" />
@@ -202,14 +445,12 @@ export function CatalogPage() {
           </p>
 
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/50 sm:text-lg">
-            На компьютере — слайды в полный экран. На телефоне — текст доклада с синхронизацией в реальном времени.
+            На компьютере — слайды в полный экран. На телефоне — текст доклада с синхронизацией в реальном
+            времени.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#queue"
-              className="apple-btn-primary rounded-full px-6 py-2.5 text-sm font-medium"
-            >
+            <a href="#queue" className="apple-btn-primary rounded-full px-6 py-2.5 text-sm font-medium">
               Открыть очередь
             </a>
             <button
@@ -222,17 +463,16 @@ export function CatalogPage() {
           </div>
         </section>
 
-        {/* Interactive Continuity Stage (Mac 16:9 ↔ iPhone notes) */}
         <section className="rise-in-delay mx-auto mt-12 max-w-4xl sm:mt-16">
           <StageMark />
         </section>
 
-        {/* Continue capsule — appears only after visiting a deck */}
         {continueItem ? (
           <section className="rise-in-delay mx-auto mt-8 max-w-4xl">
             <Link
               to={`/p/${continueItem.meta.slug}?s=${continueItem.slide}`}
               className="liquid-pill group flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4 transition-all hover:border-white/25 hover:bg-white/[0.09]"
+              aria-label={`Продолжить ${continueItem.meta.title}`}
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 <span
@@ -262,9 +502,8 @@ export function CatalogPage() {
           </section>
         ) : null}
 
-        {/* Queue section */}
         <section id="queue" className="mx-auto mt-20 max-w-4xl scroll-mt-24 sm:mt-24">
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-2xl font-semibold tracking-[-0.025em] text-white">Очередь</h2>
               <p className="mt-1 font-mono text-xs text-white/45">
@@ -275,7 +514,6 @@ export function CatalogPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* Spotlight search capsule */}
               <label className="relative block flex-1 sm:w-64 sm:flex-none">
                 <span className="sr-only">Фильтр презентаций</span>
                 <input
@@ -283,12 +521,11 @@ export function CatalogPage() {
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Название или автор…"
+                  placeholder="Название, автор или предмет…"
                   className="liquid-pill w-full rounded-full px-4 py-2 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/30"
                 />
               </label>
 
-              {/* Apple Segmented Control */}
               <div
                 role="group"
                 aria-label="Вид списка"
@@ -322,208 +559,94 @@ export function CatalogPage() {
             </div>
           </div>
 
-          {filtered.length === 0 ? (
+          <div
+            role="group"
+            aria-label="Предметы"
+            className="mb-6 flex flex-wrap gap-2"
+          >
+            <button
+              type="button"
+              aria-pressed={subjectFilter === 'all'}
+              onClick={() => setSubjectFilter('all')}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
+                subjectFilter === 'all'
+                  ? 'border-white/25 bg-white/15 text-white'
+                  : 'border-white/10 bg-white/[0.04] text-white/60 hover:border-white/20 hover:text-white/90'
+              }`}
+            >
+              Все
+            </button>
+            {SUBJECTS.map((subject) => (
+              <button
+                key={subject.id}
+                type="button"
+                aria-pressed={subjectFilter === subject.id}
+                onClick={() => setSubjectFilter(subject.id)}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
+                  subjectFilter === subject.id
+                    ? 'border-white/25 bg-white/15 text-white'
+                    : 'border-white/10 bg-white/[0.04] text-white/60 hover:border-white/20 hover:text-white/90'
+                }`}
+              >
+                {subject.label}
+              </button>
+            ))}
+          </div>
+
+          {indexedSections.length === 0 ? (
             <div className="liquid-panel rounded-[24px] px-6 py-12 text-center text-sm text-white/55">
               Ничего
             </div>
-          ) : view === 'list' ? (
-            <div className="liquid-panel overflow-hidden rounded-[24px]">
-              <ul className="divide-y divide-white/[0.07]">
-                {filtered.map((item, i) => {
-                  const deck = getDeck(item.slug)
-                  const hasNotes = deck ? deckHasNotes(deck) : false
-                  const slideCount = deck?.slides.length ?? 0
-                  const accent = getThemeAccent(item.theme)
-                  const themeLabel = item.theme ? getTheme(item.theme).label : null
-                  const isPinned = pinned.includes(item.slug)
-
-                  return (
-                    <li
-                      key={item.slug}
-                      className="queue-rise group relative transition-colors hover:bg-white/[0.035]"
-                      style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
-                    >
-                      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-5 sm:gap-x-5 sm:px-6">
-                        <div className="flex items-center gap-3">
-                          <span
-                            className="inline-block h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-125"
-                            style={{
-                              backgroundColor: accent,
-                              boxShadow: `0 0 10px ${accent}66`,
-                            }}
-                            aria-hidden="true"
-                          />
-                          <span className="font-mono text-xs text-white/40 tabular-nums">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <Link
-                              to={`/p/${item.slug}?s=1`}
-                              className="block truncate text-base font-medium tracking-[-0.015em] text-white/95 transition-colors group-hover:text-white sm:text-lg"
-                            >
-                              {item.title}
-                            </Link>
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-white/45 sm:text-sm">
-                            {themeLabel ? <span>{themeLabel}</span> : null}
-                            <span aria-hidden="true">·</span>
-                            <time dateTime={item.date}>{formatPresentationDate(item.date)}</time>
-                            {slideCount > 0 ? (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span>
-                                  {slideCount} {slideWord(slideCount)}
-                                </span>
-                              </>
-                            ) : null}
-                          </div>
-                          {item.description ? (
-                            <p className="mt-1 truncate text-xs text-white/55 sm:text-sm">
-                              {item.description}
-                            </p>
-                          ) : null}
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleTogglePin(item.slug)}
-                            aria-pressed={isPinned}
-                            aria-label={isPinned ? `Открепить ${item.title}` : `Закрепить ${item.title}`}
-                            title={isPinned ? 'Открепить' : 'Закрепить сверху'}
-                            className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
-                              isPinned
-                                ? 'border-white/25 bg-white/15 text-white'
-                                : 'border-transparent text-white/30 opacity-70 hover:border-white/15 hover:bg-white/[0.08] hover:text-white group-hover:opacity-100'
-                            }`}
-                          >
-                            <PinIcon active={isPinned} />
-                          </button>
-                          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
-                            <Link
-                              to={`/p/${item.slug}?s=1`}
-                              className="liquid-btn rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
-                            >
-                              Слайды
-                            </Link>
-                            {hasNotes ? (
-                              <Link
-                                to={`/p/${item.slug}/notes?s=1`}
-                                className="apple-btn-primary rounded-full px-3.5 py-1.5 text-xs font-medium sm:text-sm"
-                              >
-                                Доклад
-                              </Link>
-                            ) : null}
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
           ) : (
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((item, i) => {
-                const deck = getDeck(item.slug)
-                const hasNotes = deck ? deckHasNotes(deck) : false
-                const slideCount = deck?.slides.length ?? 0
-                const accent = getThemeAccent(item.theme)
-                const themeLabel = item.theme ? getTheme(item.theme).label : null
-                const isPinned = pinned.includes(item.slug)
+            <div className="flex flex-col gap-8">
+              {indexedSections.map((section) => {
+                const body =
+                  view === 'list' ? (
+                    <div className="liquid-panel overflow-hidden rounded-[24px]">
+                      <ul className="divide-y divide-white/[0.07]">
+                        {section.withIndex.map(({ item, index }) => (
+                          <ListRow
+                            key={item.slug}
+                            item={item}
+                            index={index}
+                            pinned={pinned}
+                            onTogglePin={handleTogglePin}
+                          />
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {section.withIndex.map(({ item, index }) => (
+                        <GridCard
+                          key={item.slug}
+                          item={item}
+                          index={index}
+                          pinned={pinned}
+                          onTogglePin={handleTogglePin}
+                        />
+                      ))}
+                    </ul>
+                  )
 
                 return (
-                  <li
-                    key={item.slug}
-                    className="queue-rise liquid-panel group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-5 transition-all hover:border-white/22 hover:bg-white/[0.06]"
-                    style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
-                  >
-                    {/* subtle top theme light */}
-                    <div
-                      className="pointer-events-none absolute inset-x-0 top-0 h-0.5 opacity-80"
-                      style={{
-                        background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
-                      }}
-                    />
-
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: accent }}
-                            aria-hidden="true"
-                          />
-                          <span className="font-mono text-xs text-white/45">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          {slideCount > 0 ? (
-                            <span className="font-mono text-[11px] text-white/40">
-                              {slideCount} {slideWord(slideCount)}
-                            </span>
-                          ) : null}
-                          <button
-                            type="button"
-                            onClick={() => handleTogglePin(item.slug)}
-                            aria-pressed={isPinned}
-                            aria-label={isPinned ? `Открепить ${item.title}` : `Закрепить ${item.title}`}
-                            title={isPinned ? 'Открепить' : 'Закрепить сверху'}
-                            className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all ${
-                              isPinned
-                                ? 'border-white/25 bg-white/15 text-white'
-                                : 'border-transparent text-white/35 hover:border-white/15 hover:bg-white/[0.08] hover:text-white'
-                            }`}
-                          >
-                            <PinIcon active={isPinned} />
-                          </button>
-                        </div>
-                      </div>
-
-                      <Link
-                        to={`/p/${item.slug}?s=1`}
-                        className="mt-3 block text-base leading-snug font-medium tracking-[-0.015em] text-white/95 group-hover:text-white"
+                  <section key={section.id} aria-labelledby={`subject-${section.id}`}>
+                    <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+                      <h3
+                        id={`subject-${section.id}`}
+                        className="text-sm font-semibold tracking-[-0.01em] text-white/85 sm:text-base"
                       >
-                        {item.title}
-                      </Link>
-
-                      <div className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-white/45">
-                        {themeLabel ? <span>{themeLabel}</span> : null}
-                        <span aria-hidden="true">·</span>
-                        <time dateTime={item.date}>{formatPresentationDate(item.date)}</time>
-                      </div>
-
-                      {item.description ? (
-                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/55">
-                          {item.description}
-                        </p>
-                      ) : null}
+                        {section.title}
+                      </h3>
+                      <span className="font-mono text-[11px] text-white/40">
+                        {String(section.items.length).padStart(2, '0')}
+                      </span>
                     </div>
-
-                    <div className="mt-5 flex items-center gap-2 border-t border-white/[0.07] pt-3">
-                      <Link
-                        to={`/p/${item.slug}?s=1`}
-                        className="liquid-btn flex-1 rounded-full py-1.5 text-center text-xs font-medium"
-                      >
-                        Слайды
-                      </Link>
-                      {hasNotes ? (
-                        <Link
-                          to={`/p/${item.slug}/notes?s=1`}
-                          className="apple-btn-primary flex-1 rounded-full py-1.5 text-center text-xs font-medium"
-                        >
-                          Доклад
-                        </Link>
-                      ) : null}
-                    </div>
-                  </li>
+                    {body}
+                  </section>
                 )
               })}
-            </ul>
+            </div>
           )}
         </section>
       </div>

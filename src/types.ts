@@ -3,10 +3,19 @@ import type { DeckThemeId } from './lib/themes'
 
 export type AspectRatio = '16:9' | '4:3'
 
+export type SubjectId =
+  | 'history'
+  | 'statehood'
+  | 'russian'
+  | 'rhetoric'
+  | 'economics'
+  | 'demo'
+
 export type PresentationMeta = {
   slug: string
   title: string
   date: string
+  subjectId: SubjectId
   aspect?: AspectRatio
   theme?: DeckThemeId
   description?: string

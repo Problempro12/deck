@@ -86,7 +86,8 @@ export const catherineDeck: DeckDefinition = {
   date: '2026-11-27',
   aspect: '16:9',
   theme,
-  description: 'История России · Кочергин А. С. · ММ-26-1',
+  subjectId: 'history',
+  description: 'История России · Кочергин А. С. · ММ-26-1 · доклад 10–12 минут',
   slides: [
     {
       id: 'title',
