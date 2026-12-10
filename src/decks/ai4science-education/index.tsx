@@ -81,7 +81,7 @@ function GornyTitleSlide() {
             AI4Science и AI4Education
           </h1>
           <p className="mt-2 max-w-4xl text-xl font-medium text-[#2c4457]">
-            Специализированные модели, научные пайплайны и интеллектуальные инструменты образования
+            Специализированные модели, научные пайплайны, гипотезы, лаборатории и инструменты обучения
           </p>
           <p className="mt-3 text-xl font-medium text-[#2c4457]">
             Лектор: Савельев Дмитрий Сергеевич
@@ -109,7 +109,7 @@ function GornyMark() {
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div
-      className="relative flex h-full flex-col overflow-hidden px-10 py-7 pr-24 text-[#102536] sm:px-12 sm:py-8 sm:pr-28"
+      className="relative flex h-full flex-col overflow-hidden px-10 py-6 pr-24 text-[#102536] sm:px-12 sm:py-7 sm:pr-28"
       style={{ background: paper }}
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1.5" style={{ background: ink }} />
@@ -129,7 +129,7 @@ function Kicker({ children }: { children: ReactNode }) {
 
 function H({ children }: { children: ReactNode }) {
   return (
-    <h1 className="font-display mt-1 max-w-5xl text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
+    <h1 className="font-display mt-1 max-w-5xl text-[2.35rem] leading-tight font-semibold tracking-tight sm:text-4xl">
       {children}
     </h1>
   )
@@ -137,7 +137,7 @@ function H({ children }: { children: ReactNode }) {
 
 function Lead({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-2 max-w-4xl text-xl leading-snug" style={{ color: muted }}>
+    <p className="mt-1.5 max-w-4xl text-lg leading-snug" style={{ color: muted }}>
       {children}
     </p>
   )
@@ -146,7 +146,7 @@ function Lead({ children }: { children: ReactNode }) {
 function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-2xl border px-5 py-4 ${className}`}
+      className={`rounded-2xl border px-4 py-3.5 ${className}`}
       style={{ background: card, borderColor: line }}
     >
       {children}
@@ -154,20 +154,30 @@ function Card({ children, className = '' }: { children: ReactNode; className?: s
   )
 }
 
-function Rows({ items }: { items: { n?: string; title: string; text: string }[] }) {
+function Rows({
+  items,
+  titleWidth = '14rem',
+}: {
+  items: { n?: string; title: string; text: string }[]
+  titleWidth?: string
+}) {
   return (
-    <ol className="mt-4 flex min-h-0 flex-1 flex-col gap-2.5">
+    <ol className="mt-3 flex min-h-0 flex-1 flex-col gap-2">
       {items.map((item, i) => (
         <li
           key={item.title}
-          className="grid flex-1 grid-cols-[3.2rem_14rem_1fr] items-center gap-4 rounded-2xl border px-5"
-          style={{ background: card, borderColor: line }}
+          className="grid flex-1 items-center gap-3 rounded-2xl border px-4 py-2.5"
+          style={{
+            background: card,
+            borderColor: line,
+            gridTemplateColumns: `2.8rem ${titleWidth} 1fr`,
+          }}
         >
-          <span className="font-mono text-lg" style={{ color: ink }}>
+          <span className="font-mono text-base" style={{ color: ink }}>
             {item.n ?? String(i + 1).padStart(2, '0')}
           </span>
-          <span className="font-display text-2xl leading-tight font-medium">{item.title}</span>
-          <span className="text-xl leading-snug" style={{ color: muted }}>
+          <span className="font-display text-xl leading-tight font-medium">{item.title}</span>
+          <span className="text-lg leading-snug" style={{ color: muted }}>
             {item.text}
           </span>
         </li>
@@ -176,13 +186,13 @@ function Rows({ items }: { items: { n?: string; title: string; text: string }[] 
   )
 }
 
-function Bullets({ items }: { items: string[] }) {
+function DenseList({ items }: { items: string[] }) {
   return (
-    <ul className="mt-4 flex min-h-0 flex-1 flex-col gap-2.5">
+    <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2">
       {items.map((item) => (
         <li
           key={item}
-          className="flex flex-1 items-center rounded-2xl border px-5 text-xl leading-snug"
+          className="flex flex-1 items-center rounded-2xl border px-4 py-2.5 text-lg leading-snug"
           style={{ background: card, borderColor: line, color: muted }}
         >
           {item}
@@ -192,30 +202,27 @@ function Bullets({ items }: { items: string[] }) {
   )
 }
 
-function SectionBreak({
-  kicker,
-  title,
-  text,
-  src,
-  alt,
+function ExampleGrid({
+  items,
 }: {
-  kicker: string
-  title: string
-  text: string
-  src: string
-  alt: string
+  items: { name: string; what: string; result: string }[]
 }) {
   return (
-    <Frame>
-      <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
-        <div className="flex min-h-0 flex-col justify-center">
-          <Kicker>{kicker}</Kicker>
-          <H>{title}</H>
-          <Lead>{text}</Lead>
-        </div>
-        <Shot src={src} alt={alt} className="h-full min-h-0" />
-      </div>
-    </Frame>
+    <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-2.5">
+      {items.map((item) => (
+        <Card key={item.name} className="flex flex-col justify-between">
+          <div>
+            <p className="font-mono text-xs tracking-wide" style={{ color: ink }}>
+              {item.name}
+            </p>
+            <p className="mt-1.5 text-lg font-medium leading-snug">{item.what}</p>
+          </div>
+          <p className="mt-3 text-base leading-snug" style={{ color: muted }}>
+            {item.result}
+          </p>
+        </Card>
+      ))}
+    </div>
   )
 }
 
@@ -229,254 +236,221 @@ export const ai4Deck: DeckDefinition = {
   description:
     'Лекция · Савельев Д. С. · студенческое общество исследования искусственного интеллекта · 70–75 минут',
   slides: [
-    {
-      id: 'title',
-      content: <GornyTitleSlide />,
-    },
+    { id: 'title', content: <GornyTitleSlide /> },
     {
       id: 'agenda',
       content: (
         <Frame>
-          <Kicker>01 · рамка лекции</Kicker>
-          <H>Маршрут на 70–75 минут</H>
-          <Lead>Два связанных контура: научное знание и образовательная практика.</Lead>
+          <Kicker>01 · план лекции · 70–75 мин</Kicker>
+          <H>Что разберём по делу</H>
+          <Lead>
+            Не обзор «ИИ вообще», а рабочие контуры: где модель уже даёт измеримый эффект и где без
+            человека нельзя.
+          </Lead>
           <Rows
+            titleWidth="15rem"
             items={[
-              { title: 'Контекст', text: 'Почему AI4Science и AI4Education стали отдельными направлениями.' },
-              { title: 'AI4Science', text: 'Специализированные модели, пайплайны, гипотезы, лаборатории.' },
-              { title: 'AI4Education', text: 'Педдизайн, учебный процесс, обратная связь, роль преподавателя.' },
-              { title: 'Практика вуза', text: 'Что можно пилотировать осторожно и измеримо.' },
-              { title: 'Итог', text: 'Принципы качества, риски и открытые вопросы.' },
+              {
+                title: 'AI4Science: модели',
+                text: 'AlphaFold, GNoME, научные LLM — что именно умеют и где ошибаются.',
+              },
+              {
+                title: 'Пайплайны и гипотезы',
+                text: 'От статьи и датасета до эксперимента: кто проверяет вывод модели.',
+              },
+              {
+                title: 'Автономные лаборатории',
+                text: 'A-Lab, SAMPLE, Coscientist — цифры, успехи и спорные места.',
+              },
+              {
+                title: 'AI4Education',
+                text: 'Педдизайн, LMS-контуры, обратная связь по рубрикам, академическая честность.',
+              },
+              {
+                title: 'Пилоты в Горном',
+                text: 'Что запускать на кафедре за семестр: цели, метрики, запреты.',
+              },
             ]}
           />
         </Frame>
       ),
     },
     {
-      id: 'why-now',
+      id: 'problem',
       content: (
         <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
+          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-5">
             <div className="flex min-h-0 flex-col">
-              <Kicker>02 · зачем сейчас</Kicker>
-              <H>От общего ИИ к предметным системам</H>
-              <Lead>
-                Универсальные модели полезны, но наука и образование требуют доказуемости, контроля и
-                предметной точности.
-              </Lead>
-              <Bullets
+              <Kicker>02 · проблема</Kicker>
+              <H>Почему «просто ChatGPT» недостаточно</H>
+              <DenseList
                 items={[
-                  'Растёт объём данных быстрее, чем возможности ручной обработки.',
-                  'Нужны воспроизводимые процедуры, а не разовые «удачные ответы».',
-                  'В университете ИИ затрагивает и исследование, и подготовку кадров.',
+                  'Наука: нужна воспроизводимость. Ответ без версии данных, кода и протокола — не результат.',
+                  'Образование: нужна компетенция. Сгенерированный текст ≠ умение решать и защищать решение.',
+                  'Общие модели путают единицы, цитаты, формулы и «уверенно» выдумывают источники.',
+                  'В вузе ставки выше бытового запроса: лабораторная безопасность, оценки, публикации.',
                 ]}
               />
             </div>
-            <Shot src="/ai4/ai4-hero.jpg" alt="Научная лаборатория и нейросеть" className="h-full min-h-0" />
-          </div>
-        </Frame>
-      ),
-    },
-    {
-      id: 'two-fields',
-      content: (
-        <Frame>
-          <Kicker>03 · карта поля</Kicker>
-          <H>Два контура одной инфраструктуры</H>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-4">
-            <Card className="flex flex-col justify-between">
-              <div>
-                <p className="font-mono text-sm" style={{ color: ink }}>
-                  AI4Science
+            <div className="flex min-h-0 flex-col gap-2.5">
+              <Card className="flex-1">
+                <p className="font-mono text-xs" style={{ color: ink }}>
+                  бытовой ИИ
                 </p>
-                <p className="font-display mt-2 text-3xl font-medium">Наука</p>
-                <p className="mt-3 text-xl leading-snug" style={{ color: muted }}>
-                  Ускорить цикл «данные → гипотеза → проверка → знание» без потери научной строгости.
-                </p>
-              </div>
-              <p className="mt-6 font-mono text-sm" style={{ color: ink }}>
-                критерий — воспроизводимость
-              </p>
-            </Card>
-            <Card className="flex flex-col justify-between">
-              <div>
-                <p className="font-mono text-sm" style={{ color: ink }}>
-                  AI4Education
-                </p>
-                <p className="font-display mt-2 text-3xl font-medium">Образование</p>
-                <p className="mt-3 text-xl leading-snug" style={{ color: muted }}>
-                  Поддержать проектирование обучения, сопровождение студента и осмысленную обратную связь.
-                </p>
-              </div>
-              <p className="mt-6 font-mono text-sm" style={{ color: ink }}>
-                критерий — педагогический результат
-              </p>
-            </Card>
-          </div>
-        </Frame>
-      ),
-    },
-    {
-      id: 'science-break',
-      content: (
-        <SectionBreak
-          kicker="Часть I"
-          title="AI4Science"
-          text="Специализированные модели, научные пайплайны, системы гипотез и интеллектуальные лаборатории."
-          src="/ai4/ai4-foundation.jpg"
-          alt="Специализированная научная модель"
-        />
-      ),
-    },
-    {
-      id: 'foundation-models',
-      content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
-            <div className="flex min-h-0 flex-col">
-              <Kicker>04 · специализированные БФМ</Kicker>
-              <H>Не «общий чат», а модель под домен</H>
-              <Bullets
-                items={[
-                  'Обучены или донастроены на научных корпусах: тексты, спектры, структуры, симуляции.',
-                  'Понимают форматы дисциплины: уравнения, протоколы, единицы измерения, ограничения.',
-                  'Дают основу для поиска, суммаризации литературы и генерации рабочих гипотез.',
-                  'Требуют оценки на предметных бенчмарках, а не только на бытовых тестах.',
-                ]}
-              />
-            </div>
-            <Shot
-              src="/ai4/ai4-foundation.jpg"
-              alt="Слои научной foundation-модели"
-              className="h-full min-h-0"
-            />
-          </div>
-        </Frame>
-      ),
-    },
-    {
-      id: 'fm-types',
-      content: (
-        <Frame>
-          <Kicker>05 · типы научных моделей</Kicker>
-          <H>Где специализация уже заметна</H>
-          <Rows
-            items={[
-              { title: 'Язык науки', text: 'Модели под статьи, патенты, протоколы и техническую документацию.' },
-              { title: 'Молекулы', text: 'Представление структур, свойств и кандидатов для дальнейшей проверки.' },
-              { title: 'Материалы', text: 'Связь состава, условий синтеза и целевых характеристик.' },
-              { title: 'Климат / Earth', text: 'Работа с пространственно-временными рядами и моделями процессов.' },
-              { title: 'Мультимодальность', text: 'Текст + графики + изображения эксперимента в одном контуре.' },
-            ]}
-          />
-        </Frame>
-      ),
-    },
-    {
-      id: 'pipelines',
-      content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[0.95fr_1.05fr] gap-6">
-            <Shot src="/ai4/ai4-pipeline.jpg" alt="Научный ИИ-пайплайн" className="h-full min-h-0" />
-            <div className="flex min-h-0 flex-col">
-              <Kicker>06 · научные пайплайны</Kicker>
-              <H>ИИ как этап процесса, не как оракул</H>
-              <Bullets
-                items={[
-                  'Пайплайн задаёт порядок: сбор данных → предобработка → вывод модели → валидация.',
-                  'Каждый шаг логируется: версия данных, параметры, человек-ответственный.',
-                  'Результат модели — вход для эксперимента или рецензии, а не финальная истина.',
-                  'Так снижается риск «красивого, но непроверяемого» ответа.',
-                ]}
-              />
-            </div>
-          </div>
-        </Frame>
-      ),
-    },
-    {
-      id: 'pipeline-stages',
-      content: (
-        <Frame>
-          <Kicker>07 · стадии пайплайна</Kicker>
-          <H>Минимальный рабочий контур</H>
-          <Rows
-            items={[
-              { n: '01', title: 'Данные', text: 'Источники, права, качество разметки, происхождение датасета.' },
-              { n: '02', title: 'Модель', text: 'Выбор, дообучение, ограничения применимости.' },
-              { n: '03', title: 'Проверка', text: 'Метрики, контрольные выборки, сравнение с базовой линией.' },
-              { n: '04', title: 'Эксперимент', text: 'Лабораторная или полевая валидация ключевых выводов.' },
-              { n: '05', title: 'Фиксация', text: 'Артефакты, отчётность, возможность повторить результат.' },
-            ]}
-          />
-        </Frame>
-      ),
-    },
-    {
-      id: 'hypothesis',
-      content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
-            <div className="flex min-h-0 flex-col">
-              <Kicker>08 · гипотезы</Kicker>
-              <H>Генерация и проверка — разные обязанности</H>
-              <Bullets
-                items={[
-                  'Генерация: расширение пространства идей, аналогии между доменами, черновики механизмов.',
-                  'Проверка: статистика, контрольные эксперименты, слепые тесты, независимый повтор.',
-                  'Система должна разделять «предположение» и «подтверждённый результат».',
-                  'Хороший инструмент повышает скорость итераций, не отменяет метод.',
-                ]}
-              />
-            </div>
-            <Shot
-              src="/ai4/ai4-hypothesis.jpg"
-              alt="Генерация и проверка научных гипотез"
-              className="h-full min-h-0"
-            />
-          </div>
-        </Frame>
-      ),
-    },
-    {
-      id: 'hypothesis-loop',
-      content: (
-        <Frame>
-          <Kicker>09 · цикл гипотезы</Kicker>
-          <H>Как выглядит дисциплинированный контур</H>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-4 gap-3">
-            {[
-              ['Формулировка', 'Ясное утверждение, которое можно опровергнуть.'],
-              ['Предсказание', 'Что должно наблюдаться, если гипотеза верна.'],
-              ['Тест', 'Данные, симуляция или лабораторная процедура.'],
-              ['Решение', 'Подтверждение, уточнение или отказ от гипотезы.'],
-            ].map(([title, text]) => (
-              <Card key={title} className="flex flex-col justify-between">
-                <p className="font-display text-2xl font-medium">{title}</p>
-                <p className="mt-4 text-lg leading-snug" style={{ color: muted }}>
-                  {text}
+                <p className="mt-2 text-xl font-medium">Удобный ответ</p>
+                <p className="mt-2 text-base leading-snug" style={{ color: muted }}>
+                  Критерий — «похоже на правду» и скорость.
                 </p>
               </Card>
-            ))}
+              <Card className="flex-1">
+                <p className="font-mono text-xs" style={{ color: ink }}>
+                  AI4Science / AI4Education
+                </p>
+                <p className="mt-2 text-xl font-medium">Проверяемый процесс</p>
+                <p className="mt-2 text-base leading-snug" style={{ color: muted }}>
+                  Критерий — метрика, эксперимент, рубрика, именная ответственность.
+                </p>
+              </Card>
+              <Shot src="/ai4/ai4-hero.jpg" alt="Научный контур ИИ" className="min-h-0 flex-[1.2]" />
+            </div>
           </div>
         </Frame>
       ),
     },
     {
-      id: 'smart-labs',
+      id: 'definitions',
       content: (
         <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[0.95fr_1.05fr] gap-6">
-            <Shot src="/ai4/ai4-lab.jpg" alt="Интеллектуальная лаборатория" className="h-full min-h-0" />
+          <Kicker>03 · рабочие определения</Kicker>
+          <H>Как будем называть вещи</H>
+          <Rows
+            titleWidth="15.5rem"
+            items={[
+              {
+                title: 'AI4Science',
+                text: 'ИИ внутри научного метода: модели под домен + пайплайн + экспериментальная проверка.',
+              },
+              {
+                title: 'Спец. foundation model',
+                text: 'Модель, обученная/донастроенная на научных данных: структуры, спектры, статьи, симуляции.',
+              },
+              {
+                title: 'Научный пайплайн',
+                text: 'Цепочка с версиями: данные → модель → валидация → опыт/рецензия → артефакт.',
+              },
+              {
+                title: 'AI4Education',
+                text: 'ИИ в проектировании и сопровождении обучения: цели, задания, фидбек, аналитика курса.',
+              },
+              {
+                title: 'Педдизайн',
+                text: 'Обратный дизайн: сначала исходы и доказательства, потом активности и материалы.',
+              },
+            ]}
+          />
+        </Frame>
+      ),
+    },
+    {
+      id: 'science-open',
+      content: (
+        <Frame>
+          <div className="grid h-full min-h-0 grid-cols-[1fr_1fr] gap-5">
             <div className="flex min-h-0 flex-col">
-              <Kicker>10 · интеллектуальные лаборатории</Kicker>
-              <H>Автоматизация экспериментального контура</H>
-              <Bullets
+              <Kicker>Часть I · AI4Science</Kicker>
+              <H>От предсказания к веществу и протоколу</H>
+              <Lead>
+                Типичный разрыв: модель предлагает миллионы кандидатов, а лаборатория успевает проверить
+                единицы. AI4Science как раз про закрытие этого разрыва.
+              </Lead>
+              <DenseList
                 items={[
-                  'Планирование серий опытов с учётом ограничений оборудования и бюджета.',
-                  'Сбор телеметрии приборов и раннее обнаружение аномалий.',
-                  'Рекомендации следующего шага на основе накопленных результатов.',
-                  'Человек задаёт цель и границы безопасности; машина ускоряет рутину.',
+                  'Биология: структуры белков и комплексов (AlphaFold / AlphaFold 3).',
+                  'Материалы: стабильные кристаллические кандидаты (GNoME + Materials Project).',
+                  'Химия: планирование синтеза и работа с роботизированным стендом (Coscientist, A-Lab).',
+                  'Агентные контуры: LLM ставит шаги, робот/симулятор исполняет, человек аудирует.',
+                ]}
+              />
+            </div>
+            <Shot src="/ai4/ai4-foundation.jpg" alt="Научные foundation-модели" className="h-full min-h-0" />
+          </div>
+        </Frame>
+      ),
+    },
+    {
+      id: 'af-gnome',
+      content: (
+        <Frame>
+          <Kicker>04 · кейсы моделей</Kicker>
+          <H>Что уже сработало в науке</H>
+          <ExampleGrid
+            items={[
+              {
+                name: 'AlphaFold / AF3',
+                what: 'Предсказание 3D-структур белков и взаимодействий.',
+                result:
+                  'Ускорил структурную биологию; не заменяет кристаллографию/крио-ЭМ на спорных случаях.',
+              },
+              {
+                name: 'GNoME (DeepMind)',
+                what: 'Поиск стабильных неорганических кристаллических структур.',
+                result:
+                  'Сотни тысяч/миллионы кандидатов; ценность появляется только после синтеза и проверки.',
+              },
+              {
+                name: 'Научные LLM',
+                what: 'Поиск по корпусу статей, извлечение протоколов, черновик обзора.',
+                result:
+                  'Полезны как ассистент литературы; цитаты и числа требуют ручной верификации.',
+              },
+              {
+                name: 'Доменные модели',
+                what: 'Молекулы, материалы, климат, геоданные, техдокументация.',
+                result:
+                  'Выигрывают у общего чата на форматах дисциплины: единицы, спектры, уравнения.',
+              },
+            ]}
+          />
+        </Frame>
+      ),
+    },
+    {
+      id: 'pipeline-concrete',
+      content: (
+        <Frame>
+          <div className="grid h-full min-h-0 grid-cols-[0.9fr_1.1fr] gap-5">
+            <Shot src="/ai4/ai4-pipeline.jpg" alt="Научный пайплайн" className="h-full min-h-0" />
+            <div className="flex min-h-0 flex-col">
+              <Kicker>05 · научный пайплайн</Kicker>
+              <H>Пример: от статьи к опыту</H>
+              <Rows
+                titleWidth="11.5rem"
+                items={[
+                  {
+                    n: '01',
+                    title: 'Корпус',
+                    text: 'PDF/патенты → извлечение рецептур синтеза (NLP по литературе).',
+                  },
+                  {
+                    n: '02',
+                    title: 'Скрининг',
+                    text: 'Модель стабильности/свойств отсеивает заведомо слабые кандидаты.',
+                  },
+                  {
+                    n: '03',
+                    title: 'План опыта',
+                    text: 'Активное обучение выбирает следующий синтез под бюджет времени.',
+                  },
+                  {
+                    n: '04',
+                    title: 'Исполнение',
+                    text: 'Робот/лаборант: навески, нагрев, XRD/спектр, лог параметров.',
+                  },
+                  {
+                    n: '05',
+                    title: 'Решение',
+                    text: 'Человек подтверждает фазу/свойство; неудача тоже пишется в датасет.',
+                  },
                 ]}
               />
             </div>
@@ -485,65 +459,138 @@ export const ai4Deck: DeckDefinition = {
       ),
     },
     {
-      id: 'lab-roles',
+      id: 'hypothesis-concrete',
       content: (
         <Frame>
-          <Kicker>11 · роли в умной лаборатории</Kicker>
-          <H>Кто за что отвечает</H>
-          <Rows
+          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-5">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>06 · гипотезы</Kicker>
+              <H>Генерация ≠ доказательство</H>
+              <Lead>
+                Система может предложить 50 механизмов реакции. Научный результат — только те, что
+                выдержали контрольный эксперимент.
+              </Lead>
+              <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-2.5">
+                <Card className="flex flex-col">
+                  <p className="font-display text-2xl font-medium">Модель делает</p>
+                  <ul className="mt-3 space-y-2 text-base leading-snug" style={{ color: muted }}>
+                    <li>Варианты гипотез и аналогий</li>
+                    <li>Предсказание измеряемой величины</li>
+                    <li>Приоритезацию дешёвых проверок</li>
+                    <li>Черновик протокола и рисков</li>
+                  </ul>
+                </Card>
+                <Card className="flex flex-col">
+                  <p className="font-display text-2xl font-medium">Человек обязан</p>
+                  <ul className="mt-3 space-y-2 text-base leading-snug" style={{ color: muted }}>
+                    <li>Сделать гипотезу фальсифицируемой</li>
+                    <li>Задать контроль и слепой тест</li>
+                    <li>Отклонить «красивую» ошибку</li>
+                    <li>Подписать вывод своим именем</li>
+                  </ul>
+                </Card>
+              </div>
+            </div>
+            <Shot src="/ai4/ai4-hypothesis.jpg" alt="Проверка гипотез" className="h-full min-h-0" />
+          </div>
+        </Frame>
+      ),
+    },
+    {
+      id: 'labs',
+      content: (
+        <Frame>
+          <Kicker>07 · интеллектуальные лаборатории</Kicker>
+          <H>Конкретные платформы и цифры</H>
+          <ExampleGrid
             items={[
-              { title: 'Исследователь', text: 'Вопрос, этика, интерпретация, решение о публикации.' },
-              { title: 'Инженер данных', text: 'Качество потоков, версии, доступ и целостность.' },
-              { title: 'Модель / агент', text: 'Предложения, мониторинг, оптимизация расписания опытов.' },
-              { title: 'Оборудование', text: 'Исполнение протокола в физических границах безопасности.' },
-              { title: 'Аудит', text: 'След решений: почему выбран именно этот следующий шаг.' },
+              {
+                name: 'A-Lab · Berkeley / Nature 2023',
+                what: 'Автономный синтез неорганических порошков: расчёт + NLP-рецепты + робот.',
+                result:
+                  'За 17 дней непрерывной работы: 36 соединений из 57 целевых (оксиды, фосфаты).',
+              },
+              {
+                name: 'SAMPLE · Nature Chem. Eng. 2024',
+                what: 'Self-driving платформа инженерии белков (glycoside hydrolase).',
+                result:
+                  'Агенты нашли варианты термостабильнее исходных ≥12 °C, обойдя <2% пространства.',
+              },
+              {
+                name: 'Coscientist',
+                what: 'LLM-агент планирует и оптимизирует реакцию, стыкуясь с оборудованием.',
+                result: 'Демонстрирует end-to-end контур «план → робот → измерение».',
+              },
+              {
+                name: 'Virtual Lab / агентные команды',
+                what: 'Несколько ролей LLM (химик, критик, CS) + AlphaFold/docking.',
+                result:
+                  'Пример: 92 кандидата нанотел; часть затем проверена экспериментально.',
+              },
             ]}
           />
         </Frame>
       ),
     },
     {
-      id: 'science-quality',
+      id: 'labs-caveat',
       content: (
         <Frame>
-          <Kicker>12 · качество науки</Kicker>
-          <H>Где ИИ усиливает, а где ломает доверие</H>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-4">
-            <Card>
-              <p className="font-display text-3xl font-medium">Усиливает</p>
-              <ul className="mt-4 space-y-3 text-xl leading-snug" style={{ color: muted }}>
-                <li>Поиск по огромным корпусам литературы</li>
-                <li>Черновая обработка сигналов и изображений</li>
-                <li>Планирование дорогих экспериментов</li>
-                <li>Документирование повторяемых шагов</li>
-              </ul>
-            </Card>
-            <Card>
-              <p className="font-display text-3xl font-medium">Ломает</p>
-              <ul className="mt-4 space-y-3 text-xl leading-snug" style={{ color: muted }}>
-                <li>Галлюцинации, выданные за факт</li>
-                <li>Утечка или контаминация данных</li>
-                <li>Скрытая невоспроизводимость</li>
-                <li>Подмена экспертизы «уверенным тоном»</li>
-              </ul>
-            </Card>
+          <div className="grid h-full min-h-0 grid-cols-[1fr_1fr] gap-5">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>08 · осторожность</Kicker>
+              <H>Почему «автономная лаборатория» — не магия</H>
+              <DenseList
+                items={[
+                  'A-Lab: успех синтеза сопровождался критикой точности автоматической идентификации фаз.',
+                  'Робот ускоряет цикл, но интерпретация спектров/XRD часто требует эксперта.',
+                  'Ошибки датчиков и «грязные» метки портят обучение агента (кейс SAMPLE: ложная термостабильность).',
+                  'Цель и границы безопасности всегда задаёт человек: что искать и чего нельзя трогать.',
+                ]}
+              />
+            </div>
+            <div className="flex min-h-0 flex-col gap-2.5">
+              <Shot src="/ai4/ai4-lab.jpg" alt="Автономная лаборатория" className="min-h-0 flex-[1.4]" />
+              <Card>
+                <p className="text-lg font-medium">Рабочая формула</p>
+                <p className="mt-2 text-base leading-snug" style={{ color: muted }}>
+                  Автономия = планирование + исполнение + лог. Истина = независимая проверка человеком.
+                </p>
+              </Card>
+            </div>
           </div>
         </Frame>
       ),
     },
     {
-      id: 'science-principles',
+      id: 'science-checklist',
       content: (
         <Frame>
-          <Kicker>13 · принципы AI4Science</Kicker>
-          <H>Правила, без которых внедрение опасно</H>
+          <Kicker>09 · чек-лист AI4Science</Kicker>
+          <H>Перед тем как верить выводу модели</H>
           <Rows
+            titleWidth="13rem"
             items={[
-              { title: 'Прозрачность', text: 'Видно, на каких данных и при каких допущениях получен вывод.' },
-              { title: 'Проверка', text: 'Ключевой результат проходит независимую валидацию.' },
-              { title: 'Ответственность', text: 'Есть именной владелец решения, не «сказала модель».' },
-              { title: 'Безопасность', text: 'Ограничения на опасные рекомендации и доступ к системам.' },
-              { title: 'Открытость', text: 'Там, где возможно — код, данные и протоколы для повторения.' },
+              {
+                title: 'Данные',
+                text: 'Откуда датасет? Есть ли утечка теста в обучение? Какие единицы и пропуски?',
+              },
+              {
+                title: 'Базовая линия',
+                text: 'Лучше ли модель простого правила / известного метода на том же наборе?',
+              },
+              {
+                title: 'Внешняя валидация',
+                text: 'Держит ли результат другой лаборатории / другой партии сырья?',
+              },
+              {
+                title: 'Отказ от вывода',
+                text: 'Умеет ли система сказать «не знаю» вместо уверенной галлюцинации?',
+              },
+              {
+                title: 'Артефакты',
+                text: 'Сохранены код, seed, версии пакетов, сырые спектры — можно повторить.',
+              },
             ]}
           />
         </Frame>
@@ -553,176 +600,118 @@ export const ai4Deck: DeckDefinition = {
       id: 'bridge',
       content: (
         <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
-            <div className="flex min-h-0 flex-col justify-center">
-              <Kicker>14 · мост</Kicker>
-              <H>От лаборатории к аудитории</H>
-              <Lead>
-                Те же идеи — пайплайны, обратная связь, контроль качества — переносятся в проектирование
-                обучения. Но цель меняется: не новое знание о природе, а устойчивый учебный результат.
-              </Lead>
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                <Card>
-                  <p className="font-mono text-sm" style={{ color: ink }}>
-                    наука
-                  </p>
-                  <p className="mt-2 text-xl font-medium">истина через проверку</p>
-                </Card>
-                <Card>
-                  <p className="font-mono text-sm" style={{ color: ink }}>
-                    образование
-                  </p>
-                  <p className="mt-2 text-xl font-medium">компетенция через практику</p>
-                </Card>
-              </div>
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-5">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>10 · мост к образованию</Kicker>
+              <H>Те же принципы — другая цель</H>
+              <Rows
+                titleWidth="12rem"
+                items={[
+                  {
+                    title: 'В науке',
+                    text: 'Цель — знание о мире. Метрика — воспроизводимый факт/свойство.',
+                  },
+                  {
+                    title: 'В обучении',
+                    text: 'Цель — компетенция студента. Метрика — выполнение рубрики и защита.',
+                  },
+                  {
+                    title: 'Общее',
+                    text: 'Пайплайн, логирование, человек-владелец, запрет выдавать черновик за итог.',
+                  },
+                  {
+                    title: 'Разница',
+                    text: 'В аудитории нельзя «сломать» эксперимент так же явно, как в лаборатории — риск скрытый.',
+                  },
+                ]}
+              />
             </div>
-            <Shot src="/ai4/ai4-education.jpg" alt="ИИ в университетском образовании" className="h-full min-h-0" />
+            <Shot src="/ai4/ai4-education.jpg" alt="ИИ в образовании" className="h-full min-h-0" />
           </div>
         </Frame>
       ),
     },
     {
-      id: 'edu-break',
+      id: 'edu-open',
       content: (
-        <SectionBreak
-          kicker="Часть II"
-          title="AI4Education"
-          text="Автоматизация педагогического дизайна, сопровождение учебного процесса и системы обратной связи."
-          src="/ai4/ai4-peddesign.jpg"
-          alt="Педагогический дизайн с поддержкой ИИ"
-        />
+        <Frame>
+          <div className="grid h-full min-h-0 grid-cols-[1fr_1fr] gap-5">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>Часть II · AI4Education</Kicker>
+              <H>Где ИИ реально экономит часы преподавателя</H>
+              <DenseList
+                items={[
+                  'Черновик рабочей программы / фонда оценочных средств по ГОС и РПД.',
+                  'Генерация вариантов задач одной сложности (с ручной выбраковкой).',
+                  'Первичный разбор письменных работ по рубрике до финальной оценки.',
+                  'Сводка по потоку: какие темы «провалились» на контрольной.',
+                  'Тренажёры: пошаговые подсказки в симуляторе/виртуальной лаборатории.',
+                ]}
+              />
+            </div>
+            <Shot src="/ai4/ai4-peddesign.jpg" alt="Педагогический дизайн" className="h-full min-h-0" />
+          </div>
+        </Frame>
       ),
     },
     {
       id: 'ped-design',
       content: (
         <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
-            <div className="flex min-h-0 flex-col">
-              <Kicker>15 · педагогический дизайн</Kicker>
-              <H>ИИ как помощник архитектора курса</H>
-              <Bullets
-                items={[
-                  'Черновики целей, модулей, заданий и рубрик по заданной программе.',
-                  'Согласование сложности с уровнем группы и доступным временем.',
-                  'Вариации материалов: базовая траектория, углубление, поддержка отстающих.',
-                  'Преподаватель утверждает структуру; модель не «ведёт» дисциплину сама.',
-                ]}
-              />
-            </div>
-            <Shot
-              src="/ai4/ai4-peddesign.jpg"
-              alt="Сборка учебной программы"
-              className="h-full min-h-0"
-            />
-          </div>
-        </Frame>
-      ),
-    },
-    {
-      id: 'ped-steps',
-      content: (
-        <Frame>
-          <Kicker>16 · контур проектирования</Kicker>
-          <H>От цели к занятию</H>
+          <Kicker>11 · педагогический дизайн</Kicker>
+          <H>Пример: модуль «Анализ данных эксперимента»</H>
           <Rows
+            titleWidth="14rem"
             items={[
-              { n: '01', title: 'Исходы', text: 'Что студент должен уметь демонстрировать к концу модуля.' },
-              { n: '02', title: 'Доказательства', text: 'Какие работы и тесты это подтверждают.' },
-              { n: '03', title: 'Активности', text: 'Как устроены занятия, практика и самостоятельная работа.' },
-              { n: '04', title: 'Ресурсы', text: 'Тексты, симуляции, датасеты, лабораторные стенды.' },
-              { n: '05', title: 'Итерация', text: 'После потока — правка дизайна на основе данных.' },
+              {
+                n: '01',
+                title: 'Исход',
+                text: 'Студент строит пайплайн обработки сигнала и объясняет выбор метода.',
+              },
+              {
+                n: '02',
+                title: 'Доказательство',
+                text: 'Ноутбук + отчёт + 7-минутная защита; рубрика: метод, ошибки, выводы.',
+              },
+              {
+                n: '03',
+                title: 'Роль ИИ',
+                text: 'Черновик заданий, альтернативные датасеты, комментарии к типовым багам кода.',
+              },
+              {
+                n: '04',
+                title: 'Запрет ИИ',
+                text: 'Финальная интерпретация графика и устный ответ «почему этот метод» — без модели.',
+              },
+              {
+                n: '05',
+                title: 'Метрика пилота',
+                text: 'Время проверки ↓, доля работ с полной рубрикой ↑, жалобы на несправедливый фидбек ↓.',
+              },
             ]}
           />
         </Frame>
       ),
     },
     {
-      id: 'process',
+      id: 'feedback-concrete',
       content: (
         <Frame>
-          <Kicker>17 · учебный процесс</Kicker>
-          <H>Сопровождение, а не подмена преподавания</H>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-3 gap-4">
-            {[
-              ['До занятия', 'Подготовка материалов, диагностика входа, напоминания о пререквизитах.'],
-              ['Во время', 'Адаптивные подсказки, разбор типовых ошибок, темп группы.'],
-              ['После', 'Сводка трудностей, персональные рекомендации, план догонки.'],
-            ].map(([title, text]) => (
-              <Card key={title} className="flex flex-col">
-                <p className="font-display text-3xl font-medium">{title}</p>
-                <p className="mt-4 text-xl leading-snug" style={{ color: muted }}>
-                  {text}
-                </p>
-              </Card>
-            ))}
-          </div>
-        </Frame>
-      ),
-    },
-    {
-      id: 'feedback',
-      content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[0.95fr_1.05fr] gap-6">
-            <Shot src="/ai4/ai4-feedback.jpg" alt="Контур образовательной обратной связи" className="h-full min-h-0" />
+          <div className="grid h-full min-h-0 grid-cols-[0.9fr_1.1fr] gap-5">
+            <Shot src="/ai4/ai4-feedback.jpg" alt="Обратная связь" className="h-full min-h-0" />
             <div className="flex min-h-0 flex-col">
-              <Kicker>18 · обратная связь</Kicker>
-              <H>Быстрая, конкретная, педагогически осмысленная</H>
-              <Bullets
+              <Kicker>12 · обратная связь</Kicker>
+              <H>Как выглядит полезный автоматический фидбек</H>
+              <DenseList
                 items={[
-                  'Черновой разбор работ по рубрике: структура, аргументы, оформление, ошибки.',
-                  'Подсветка пробелов до итоговой аттестации, пока ещё можно исправить.',
-                  'Агрегация по группе: где «застрял» весь поток, а где единичные случаи.',
-                  'Финальная оценка и учебный вердикт остаются за человеком.',
+                  'Формат: «критерий → наблюдение → что исправить» (не общая оценка «хорошо»).',
+                  'Пример: «В разделе методов нет единиц измерения расхода — добавьте м³/ч и источник».',
+                  'Эскалация: спор по смыслу / плагиат / этика → только преподаватель.',
+                  'Лог: какой промпт/рубрика использовались, чтобы аудит был возможен.',
+                  'Студент видит политику курса: где ИИ-помощник разрешён и как его указывать.',
                 ]}
               />
             </div>
-          </div>
-        </Frame>
-      ),
-    },
-    {
-      id: 'feedback-quality',
-      content: (
-        <Frame>
-          <Kicker>19 · качество фидбека</Kicker>
-          <H>Чем полезный отзыв отличается от шума</H>
-          <Rows
-            items={[
-              { title: 'Привязка к критериям', text: 'Комментарий ссылается на рубрику, а не на общее «хорошо».' },
-              { title: 'Действие', text: 'Студенту понятно, что исправить в следующей итерации.' },
-              { title: 'Тон', text: 'Поддержка обучения, без унижения и без ложной похвалы.' },
-              { title: 'Достоверность', text: 'Модель не выдумывает факты и не «ставит» несуществующие ошибки.' },
-              { title: 'Эскалация', text: 'Спорные случаи уходят преподавателю, а не закрываются автоматически.' },
-            ]}
-          />
-        </Frame>
-      ),
-    },
-    {
-      id: 'teacher-role',
-      content: (
-        <Frame>
-          <Kicker>20 · роль преподавателя</Kicker>
-          <H>Экспертиза смещается, но не исчезает</H>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-2 gap-4">
-            <Card>
-              <p className="font-display text-3xl font-medium">Меньше рутины</p>
-              <ul className="mt-4 space-y-3 text-xl leading-snug" style={{ color: muted }}>
-                <li>Черновики заданий и вариантов</li>
-                <li>Первичный скрининг однотипных ошибок</li>
-                <li>Сбор статистики по модулю</li>
-              </ul>
-            </Card>
-            <Card>
-              <p className="font-display text-3xl font-medium">Больше смысла</p>
-              <ul className="mt-4 space-y-3 text-xl leading-snug" style={{ color: muted }}>
-                <li>Постановка целей и стандартов</li>
-                <li>Сложные кейсы и наставничество</li>
-                <li>Этика, мотивация, академическая культура</li>
-              </ul>
-            </Card>
           </div>
         </Frame>
       ),
@@ -731,71 +720,130 @@ export const ai4Deck: DeckDefinition = {
       id: 'integrity',
       content: (
         <Frame>
-          <Kicker>21 · академическая честность</Kicker>
-          <H>ИИ в учёбе: правила до инструментов</H>
-          <Bullets
-            items={[
-              'Прозрачная политика курса: где ИИ разрешён, где запрещён, как указывать использование.',
-              'Задания, которые проверяют мышление: защита, процесс, данные, устный разбор.',
-              'Обучение грамотному использованию сильнее тотального запрета «в никуда».',
-              'Риск плагиата и фабрикации требует новых форм контроля, а не только детекторов.',
-            ]}
-          />
-        </Frame>
-      ),
-    },
-    {
-      id: 'edu-risks',
-      content: (
-        <Frame>
-          <Kicker>22 · риски AI4Education</Kicker>
-          <H>На что смотреть до масштабирования</H>
-          <Rows
-            items={[
-              { title: 'Смещение', text: 'Модель может систематически хуже помогать отдельным группам.' },
-              { title: 'Приватность', text: 'Работы и персональные данные нельзя «скармливать» бесконтрольно.' },
-              { title: 'Зависимость', text: 'Студент теряет навык самостоятельно формулировать и проверять.' },
-              { title: 'Иллюзия прогресса', text: 'Метрики кликов ≠ освоение компетенции.' },
-              { title: 'Поставщик', text: 'Закрытый сервис меняет условия — вузу нужен план устойчивости.' },
-            ]}
-          />
-        </Frame>
-      ),
-    },
-    {
-      id: 'university',
-      content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
-            <div className="flex min-h-0 flex-col">
-              <Kicker>23 · практика вуза</Kicker>
-              <H>Что разумно пилотировать</H>
-              <Bullets
-                items={[
-                  'Помощник по литературе и структурированию обзора для НИРС.',
-                  'Генератор черновиков лабораторных инструкций с ручной правкой.',
-                  'Контур обратной связи по типовым письменным заданиям.',
-                  'Семинары цифровой гигиены: промпт, проверка фактов, цитирование.',
-                ]}
-              />
-            </div>
-            <Shot src="/ai4/ai4-hero.jpg" alt="Университетский контур ИИ" className="h-full min-h-0" />
+          <Kicker>13 · академическая честность</Kicker>
+          <H>Политика курса важнее детектора</H>
+          <div className="mt-3 grid min-h-0 flex-1 grid-cols-2 gap-2.5">
+            <Card className="flex flex-col">
+              <p className="font-display text-2xl font-medium">Разрешить явно</p>
+              <ul className="mt-3 space-y-2 text-base leading-snug" style={{ color: muted }}>
+                <li>Редактура текста и перевод</li>
+                <li>Разбор ошибки компиляции</li>
+                <li>Генерация плана обзора литературы</li>
+                <li>С обязательным указанием инструмента</li>
+              </ul>
+            </Card>
+            <Card className="flex flex-col">
+              <p className="font-display text-2xl font-medium">Закрыть или контролировать</p>
+              <ul className="mt-3 space-y-2 text-base leading-snug" style={{ color: muted }}>
+                <li>Итоговая контрольная в аудитории</li>
+                <li>Устная защита и «белый лист»</li>
+                <li>Индивидуальный датасет / полевые данные</li>
+                <li>Сравнение с процессом: черновики, git, журнал</li>
+              </ul>
+            </Card>
+            <Card className="col-span-2">
+              <p className="text-lg leading-snug" style={{ color: muted }}>
+                Детекторы ИИ дают ложные срабатывания. Надёжнее менять форму evidencing: процесс + защита +
+                уникальные данные, а не охота за «процентом ИИ».
+              </p>
+            </Card>
           </div>
         </Frame>
       ),
     },
     {
-      id: 'pilot-plan',
+      id: 'teacher',
       content: (
         <Frame>
-          <Kicker>24 · как запускать пилот</Kicker>
-          <H>Малый цикл вместо «цифровой революции»</H>
+          <Kicker>14 · роль преподавателя</Kicker>
+          <H>Куда уходит сэкономленное время</H>
           <Rows
+            titleWidth="14rem"
             items={[
-              { n: '01', title: 'Цель', text: 'Одна измеримая боль: время проверки, качество черновиков, отсев ошибок.' },
-              { n: '02', title: 'Контур', text: 'Один курс, одна группа, понятные правила использования.' },
-              { n: '03', title: 'Метрики', text: 'До / после: время, качество, удовлетворённость, инциденты.' },
-              { n: '04', title: 'Решение', text: 'Масштабировать, переработать или закрыть без потери лица.' },
+              {
+                title: 'Снимаем',
+                text: 'Набор однотипных вариантов, первичный скрининг орфографии/структуры отчёта.',
+              },
+              {
+                title: 'Оставляем',
+                text: 'Постановка целей модуля, сложные кейсы, этика, мотивация, спорные оценки.',
+              },
+              {
+                title: 'Добавляем',
+                text: 'Аудит ИИ-контура: какие ошибки модель пропускает системно.',
+              },
+              {
+                title: 'Риск',
+                text: 'Если отдать финальную оценку модели — теряется доверие и юридическая ясность.',
+              },
+            ]}
+          />
+        </Frame>
+      ),
+    },
+    {
+      id: 'gorny-pilots',
+      content: (
+        <Frame>
+          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-5">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>15 · пилоты для Горного</Kicker>
+              <H>Три сценария на один семестр</H>
+              <DenseList
+                items={[
+                  'НИРС: ассистент литературы + проверка всех ссылок студентом; сдача списка с пометками «проверено».',
+                  'Лабораторный практикум: ИИ генерирует черновик инструкции; преподаватель утверждает; студент пишет сырые данные вручную.',
+                  'Письменные работы: рубрика из 5 критериев + автофидбек; оценка и допуск к защите — только человек.',
+                ]}
+              />
+            </div>
+            <div className="flex min-h-0 flex-col gap-2.5">
+              <Card className="flex-1">
+                <p className="font-mono text-xs" style={{ color: ink }}>
+                  метрики пилота
+                </p>
+                <ul className="mt-3 space-y-2 text-base leading-snug" style={{ color: muted }}>
+                  <li>Часы преподавателя на проверку</li>
+                  <li>Доля работ с полным комплектом критериев</li>
+                  <li>Число инцидентов честности</li>
+                  <li>Опрос: понятность фидбека</li>
+                </ul>
+              </Card>
+              <Shot src="/ai4/ai4-hero.jpg" alt="Пилоты в университете" className="min-h-0 flex-1" />
+            </div>
+          </div>
+        </Frame>
+      ),
+    },
+    {
+      id: 'pilot-runbook',
+      content: (
+        <Frame>
+          <Kicker>16 · как запустить пилот за 4 недели</Kicker>
+          <H>Короткий runbook</H>
+          <Rows
+            titleWidth="12rem"
+            items={[
+              {
+                n: 'Нед. 1',
+                title: 'Цель и запреты',
+                text: 'Одна боль (например, проверка отчётов). Письменная политика для группы.',
+              },
+              {
+                n: 'Нед. 2',
+                title: 'Контур',
+                text: 'Рубрика, промпт, кто имеет доступ к работам, где хранятся логи.',
+              },
+              {
+                n: 'Нед. 3',
+                title: 'Прогон',
+                text: '10–15 работ: сравниваем автофидбек и разбор преподавателя.',
+              },
+              {
+                n: 'Нед. 4',
+                title: 'Решение',
+                text: 'Оставить / править рубрику / отключить. Фиксируем вывод для кафедры.',
+              },
             ]}
           />
         </Frame>
@@ -805,20 +853,38 @@ export const ai4Deck: DeckDefinition = {
       id: 'society',
       content: (
         <Frame>
-          <Kicker>25 · студенческое общество</Kicker>
-          <H>Роль сообщества исследователей ИИ</H>
-          <Lead>
-            Общество — площадка, где наука и образование встречаются в учебной практике университета.
-          </Lead>
-          <div className="mt-4 grid min-h-0 flex-1 grid-cols-3 gap-4">
+          <Kicker>17 · студенческое общество ИИ</Kicker>
+          <H>Что общество может делать практически</H>
+          <div className="mt-3 grid min-h-0 flex-1 grid-cols-3 gap-2.5">
             {[
-              ['Разборы', 'Разбирать кейсы AI4Science и AI4Education на семинарах.'],
-              ['Пилоты', 'Собирать безопасные эксперименты с преподавателями кафедр.'],
-              ['Культура', 'Формировать норму: проверяй, документируй, отвечай за вывод.'],
+              [
+                'Разборы кейсов',
+                'Ежемесячный разбор: AlphaFold-ошибка, спор A-Lab, политика ИИ на курсе.',
+              ],
+              [
+                'Песочница',
+                'Общий регламент: какие API можно, какие данные нельзя выгружать.',
+              ],
+              [
+                'Пилоты с кафедрами',
+                '1–2 совместных эксперимента в семестр с измеримым отчётом.',
+              ],
+              [
+                'Шаблон политики',
+                'Готовый текст «как указывать ИИ в работе» для преподавателей.',
+              ],
+              [
+                'Чек-листы',
+                'Карточки: проверка ссылок, единиц, воспроизводимости ноутбука.',
+              ],
+              [
+                'Витрина',
+                'Публичный список пилотов: что сработало, что закрыли и почему.',
+              ],
             ].map(([title, text]) => (
-              <Card key={title} className="flex flex-col justify-between">
-                <p className="font-display text-3xl font-medium">{title}</p>
-                <p className="mt-4 text-xl leading-snug" style={{ color: muted }}>
+              <Card key={title}>
+                <p className="font-display text-xl font-medium">{title}</p>
+                <p className="mt-2 text-base leading-snug" style={{ color: muted }}>
                   {text}
                 </p>
               </Card>
@@ -828,18 +894,34 @@ export const ai4Deck: DeckDefinition = {
       ),
     },
     {
-      id: 'checklist',
+      id: 'risks',
       content: (
         <Frame>
-          <Kicker>26 · рабочий чек-лист</Kicker>
-          <H>Перед тем как «включить ИИ» в процесс</H>
-          <Bullets
+          <Kicker>18 · риски одним экраном</Kicker>
+          <H>Наука и обучение: что ломается одинаково</H>
+          <Rows
+            titleWidth="13rem"
             items={[
-              'Сформулирована цель и критерий успеха.',
-              'Определены данные, доступы и границы конфиденциальности.',
-              'Есть человек-владелец результата.',
-              'Прописана процедура проверки спорных выводов.',
-              'Студентам и сотрудникам понятны правила использования.',
+              {
+                title: 'Галлюцинации',
+                text: 'Ложная структура / ложная цитата. Лечение: внешняя проверка и отказ модели.',
+              },
+              {
+                title: 'Утечка данных',
+                text: 'Студенческие работы и лабораторные журналы в публичный сервис.',
+              },
+              {
+                title: 'Смещение',
+                text: 'Модель хуже помогает отдельным группам или типам задач.',
+              },
+              {
+                title: 'Зависимость',
+                text: 'Студент/исследователь теряет навык самостоятельно формулировать и считать.',
+              },
+              {
+                title: 'Вендор-лок',
+                text: 'Смена тарифа/политики API роняет учебный или научный контур.',
+              },
             ]}
           />
         </Frame>
@@ -849,40 +931,17 @@ export const ai4Deck: DeckDefinition = {
       id: 'conclusions',
       content: (
         <Frame>
-          <Kicker>27 · выводы</Kicker>
-          <H>Что унести с лекции</H>
-          <Rows
+          <Kicker>19 · выводы</Kicker>
+          <H>Что унести с собой</H>
+          <DenseList
             items={[
-              { title: 'Специализация', text: 'Науке и образованию нужны предметные системы, не только общий чат.' },
-              { title: 'Пайплайны', text: 'Ценность в управляемом процессе: данные, модель, проверка, фиксация.' },
-              { title: 'Гипотезы', text: 'Генерация идей отделена от их экспериментального подтверждения.' },
-              { title: 'Педдизайн', text: 'ИИ ускоряет проектирование курса, но стандарт задаёт преподаватель.' },
-              { title: 'Обратная связь', text: 'Быстрый фидбек полезен, если он точен, этичен и подконтролен.' },
+              'AI4Science — это AlphaFold/GNoME + пайплайн + лаборатория (A-Lab, SAMPLE), а не «умный чат».',
+              'Гипотезу модели засчитывают только после эксперимента и аудита человеком.',
+              'AI4Education экономит время на черновиках и фидбеке; стандарт и оценку ставит преподаватель.',
+              'Политика курса и форма заданий важнее любых детекторов текста.',
+              'В Горном начинать с маленького пилота: одна боль, одна группа, четыре недели, четыре метрики.',
             ]}
           />
-        </Frame>
-      ),
-    },
-    {
-      id: 'takeaways',
-      content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-6">
-            <div className="flex min-h-0 flex-col">
-              <Kicker>28 · формула</Kicker>
-              <H>Коротко</H>
-              <Card className="mt-4 flex-1">
-                <p className="text-2xl leading-relaxed" style={{ color: muted }}>
-                  ИИ в университете работает тогда, когда усиливает метод: ускоряет рутину, сохраняет
-                  проверку и оставляет ответственность за человеком.
-                </p>
-                <p className="mt-8 font-display text-3xl font-medium" style={{ color: ink }}>
-                  Скорость без строгости — риск. Строгость без инструментов — отставание.
-                </p>
-              </Card>
-            </div>
-            <Shot src="/ai4/ai4-lab.jpg" alt="Совместная работа человека и ИИ" className="h-full min-h-0" />
-          </div>
         </Frame>
       ),
     },
@@ -890,27 +949,45 @@ export const ai4Deck: DeckDefinition = {
       id: 'questions',
       content: (
         <Frame>
-          <div className="flex h-full flex-col justify-between">
+          <div className="flex h-full flex-col justify-between gap-4">
             <div>
-              <Kicker>29 · дискуссия</Kicker>
-              <H>Вопросы и обсуждение</H>
-              <Lead>Готов разобрать кейсы вашей кафедры, ограничения пилотов и спорные места политики ИИ.</Lead>
+              <Kicker>20 · дискуссия</Kicker>
+              <H>Вопросы для разбора</H>
+              <Lead>Три опоры для обсуждения на кафедрах и в обществе.</Lead>
             </div>
-            <div className="grid grid-cols-3 gap-4">
-              {[
-                ['Наука', 'Где проверка обязательна всегда?'],
-                ['Обучение', 'Какие задания нельзя отдавать модели?'],
-                ['Управление', 'Как измерять пользу пилота за семестр?'],
-              ].map(([title, text]) => (
-                <Card key={title}>
-                  <p className="font-mono text-sm" style={{ color: ink }}>
-                    {title}
+            <div className="grid min-h-0 flex-1 grid-cols-3 gap-3">
+              <Card className="flex flex-col justify-between">
+                <div>
+                  <p className="font-mono text-xs" style={{ color: ink }}>
+                    наука
                   </p>
-                  <p className="mt-3 text-xl font-medium">{text}</p>
-                </Card>
-              ))}
+                  <p className="mt-3 text-xl font-medium leading-snug">
+                    Какой результат вашей лаборатории нельзя принимать от модели без повторного опыта?
+                  </p>
+                </div>
+              </Card>
+              <Card className="flex flex-col justify-between">
+                <div>
+                  <p className="font-mono text-xs" style={{ color: ink }}>
+                    обучение
+                  </p>
+                  <p className="mt-3 text-xl font-medium leading-snug">
+                    Какое задание на вашем курсе сейчас легче всего «сдать» генеративной моделью?
+                  </p>
+                </div>
+              </Card>
+              <Card className="flex flex-col justify-between">
+                <div>
+                  <p className="font-mono text-xs" style={{ color: ink }}>
+                    управление
+                  </p>
+                  <p className="mt-3 text-xl font-medium leading-snug">
+                    Какую одну метрику вы примете за успех пилота за семестр?
+                  </p>
+                </div>
+              </Card>
             </div>
-            <p className="text-lg" style={{ color: muted }}>
+            <p className="text-base" style={{ color: muted }}>
               Савельев Дмитрий Сергеевич · студенческое общество исследования искусственного интеллекта
             </p>
           </div>
@@ -921,15 +998,31 @@ export const ai4Deck: DeckDefinition = {
       id: 'sources',
       content: (
         <Frame>
-          <Kicker>30 · ориентиры</Kicker>
-          <H>Направления для дальнейшего чтения</H>
+          <Kicker>21 · источники и ориентиры</Kicker>
+          <H>От чего отталкиваться дальше</H>
           <Rows
+            titleWidth="16rem"
             items={[
-              { title: 'AI for Science', text: 'Обзоры научных foundation models и лабораторной автоматизации.' },
-              { title: 'MLOps / SciOps', text: 'Практики воспроизводимых пайплайнов и версионирования экспериментов.' },
-              { title: 'Learning design', text: 'Обратный дизайн курса, рубрики, доказательная педагогика.' },
-              { title: 'EdTech ethics', text: 'Приватность, fairness, академическая честность в эпоху генеративных моделей.' },
-              { title: 'Политика вуза', text: 'Локальные регламенты использования ИИ в учебной и научной работе.' },
+              {
+                title: 'AlphaFold / AF3',
+                text: 'Nature: предсказание структур и биомолекулярных взаимодействий.',
+              },
+              {
+                title: 'A-Lab (Szymanski et al.)',
+                text: 'Nature, 2023: автономный синтез неорганических материалов за 17 дней.',
+              },
+              {
+                title: 'SAMPLE',
+                text: 'Nature Chemical Engineering, 2024: self-driving инженерия белков.',
+              },
+              {
+                title: 'GNoME + Materials Project',
+                text: 'Масштабный скрининг кристаллических кандидатов и связка с экспериментом.',
+              },
+              {
+                title: 'Learning design / EdTech ethics',
+                text: 'Обратный дизайн курса, рубрики, приватность, академическая честность.',
+              },
             ]}
           />
         </Frame>
@@ -939,27 +1032,27 @@ export const ai4Deck: DeckDefinition = {
       id: 'closing',
       content: (
         <Frame>
-          <div className="flex h-full flex-col justify-between">
-            <div>
-              <Kicker>31 · завершение</Kicker>
-              <H>Спасибо за внимание</H>
-              <Lead>
-                AI4Science и AI4Education — не мода, а инфраструктура университета: модели, процессы и
-                культура проверки.
-              </Lead>
-            </div>
-            <div className="grid grid-cols-[1.2fr_0.8fr] gap-6">
+          <div className="grid h-full min-h-0 grid-cols-[1.15fr_0.85fr] gap-5">
+            <div className="flex min-h-0 flex-col justify-between">
+              <div>
+                <Kicker>22 · завершение</Kicker>
+                <H>Спасибо за внимание</H>
+                <Lead>
+                  Скорость без проверки — риск. Проверка без инструментов — отставание. Университету нужны
+                  оба контура: AI4Science и AI4Education.
+                </Lead>
+              </div>
               <Card>
                 <p className="text-2xl font-medium">Савельев Дмитрий Сергеевич</p>
-                <p className="mt-2 text-xl" style={{ color: muted }}>
+                <p className="mt-2 text-lg" style={{ color: muted }}>
                   Научный руководитель студенческого общества исследования искусственного интеллекта
                 </p>
-                <p className="mt-4 font-mono text-sm" style={{ color: ink }}>
-                  Санкт-Петербургский горный университет императрицы Екатерины II
+                <p className="mt-3 font-mono text-sm" style={{ color: ink }}>
+                  Санкт-Петербургский горный университет императрицы Екатерины II · 2026
                 </p>
               </Card>
-              <Shot src="/ai4/ai4-feedback.jpg" alt="Завершение лекции" className="min-h-[12rem]" />
             </div>
+            <Shot src="/ai4/ai4-lab.jpg" alt="Итог лекции" className="h-full min-h-0" />
           </div>
         </Frame>
       ),
