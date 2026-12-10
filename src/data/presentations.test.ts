@@ -36,6 +36,7 @@ describe('listPresentations', () => {
       'russian',
       'rhetoric',
       'economics',
+      'ai',
       'demo',
     ])
   })

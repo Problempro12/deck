@@ -30,9 +30,11 @@ describe('CatalogPage', () => {
     )
     expect(screen.getByRole('heading', { name: 'История России' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Экономика' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Искусственный интеллект' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Демо' })).toBeInTheDocument()
     expect(screen.getByText('Компьютерный жаргон')).toBeInTheDocument()
     expect(screen.getByText('Добро пожаловать в Deck')).toBeInTheDocument()
+    expect(screen.getByText('AI4Science и AI4Education')).toBeInTheDocument()
     expect(screen.getAllByText(/2026/).length).toBeGreaterThanOrEqual(2)
     expect(screen.getAllByText('01').length).toBeGreaterThanOrEqual(1)
     const talks = screen.getAllByRole('link', { name: 'Доклад' })
@@ -42,6 +44,10 @@ describe('CatalogPage', () => {
     expect(screen.getByRole('link', { name: /Сперанский/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Александра I/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Наука и культура/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /AI4Science/ })).toHaveAttribute(
+      'href',
+      '/p/ai4science-education?s=1',
+    )
     expect(talks.some((link) => link.getAttribute('href') === '/p/kompyuternyy-zhargon/notes?s=1')).toBe(
       true,
     )

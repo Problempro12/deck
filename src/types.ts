@@ -9,6 +9,7 @@ export type SubjectId =
   | 'russian'
   | 'rhetoric'
   | 'economics'
+  | 'ai'
   | 'demo'
 
 export type PresentationMeta = {

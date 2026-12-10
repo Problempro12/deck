@@ -12,10 +12,21 @@ export const SUBJECTS: SubjectDef[] = [
   { id: 'russian', label: 'Русский язык как государственный' },
   { id: 'rhetoric', label: 'Риторика и деловой этикет' },
   { id: 'economics', label: 'Экономика' },
+  { id: 'ai', label: 'Искусственный интеллект' },
   { id: 'demo', label: 'Демо' },
 ]
 
 const presentations: PresentationMeta[] = [
+  {
+    slug: 'ai4science-education',
+    title: 'AI4Science и AI4Education',
+    date: '2026-12-11',
+    subjectId: 'ai',
+    aspect: '16:9',
+    theme: 'light-gorny',
+    description:
+      'Лекция · Савельев Д. С. · студенческое общество исследования искусственного интеллекта · 70–75 минут',
+  },
   {
     slug: 'tehnologiya-znakomstva',
     title: 'Технология знакомства',
