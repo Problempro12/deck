@@ -1,20 +1,22 @@
 import type { ReactNode } from 'react'
 import type { DeckDefinition } from '../../types'
 
+/** Design tokens — academic lecture, studio grid (Ochi / Bright Carbon / Ethos3) */
 const ink = '#104862'
-const paper = '#f4f7fa'
-const muted = '#3d5363'
-const card = '#ffffff'
+const inkDeep = '#0b3344'
+const paper = '#eef3f7'
+const mute = '#3f5563'
+const gold = '#c4a35a'
 const line = 'rgb(16 72 98 / 0.14)'
+const shadow = '0 18px 40px -28px rgb(16 72 98 / 0.35)'
 
-function Shot({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
+function Crest({ className = '' }: { className?: string }) {
   return (
-    <figure
-      className={`relative overflow-hidden rounded-[1.75rem] border ${className}`}
-      style={{ borderColor: line, background: '#d9e3ea' }}
-    >
-      <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
-    </figure>
+    <img
+      src="/gorny/logo.png"
+      alt=""
+      className={`pointer-events-none absolute z-20 h-12 w-auto object-contain sm:h-[3.25rem] ${className}`}
+    />
   )
 }
 
@@ -53,7 +55,7 @@ function GornyTitleSlide() {
             AI4Science и AI4Education
           </h1>
           <p className="mt-2 max-w-4xl text-xl font-medium text-[#2c4457]">
-            Где ИИ уже помогает науке и учёбе — и где без человека нельзя
+            Специализированные модели, лаборатории, педдизайн и обратная связь
           </p>
           <p className="mt-3 text-xl font-medium text-[#2c4457]">Лектор: Савельев Дмитрий Сергеевич</p>
           <p className="mt-1 text-lg text-[#3d5363]">
@@ -66,55 +68,152 @@ function GornyTitleSlide() {
   )
 }
 
-function GornyMark() {
+function Shell({ children }: { children: ReactNode }) {
   return (
-    <img
-      src="/gorny/logo.png"
-      alt=""
-      className="pointer-events-none absolute top-4 right-5 z-20 h-14 w-auto object-contain sm:top-5 sm:right-6 sm:h-16"
-    />
+    <div className="relative flex h-full flex-col overflow-hidden px-12 py-8 pr-26 text-[#102536] sm:px-14 sm:py-9 sm:pr-28" style={{ background: paper }}>
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-[6px]" style={{ background: ink }} />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 50% at 100% 0%, rgb(16 72 98 / 0.06), transparent 55%)',
+        }}
+      />
+      <Crest className="top-5 right-5 sm:top-6 sm:right-6" />
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col">{children}</div>
+    </div>
   )
 }
 
-function Frame({ children }: { children: ReactNode }) {
+function SectionInk({ kicker, title, text }: { kicker: string; title: string; text: string }) {
   return (
-    <div
-      className="relative flex h-full flex-col overflow-hidden px-11 py-8 pr-24 text-[#102536] sm:px-14 sm:py-9 sm:pr-28"
-      style={{ background: paper }}
-    >
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1.5" style={{ background: ink }} />
-      <GornyMark />
-      {children}
+    <div className="relative flex h-full flex-col justify-between overflow-hidden px-14 py-12 text-white" style={{ background: inkDeep }}>
+      <div
+        className="pointer-events-none absolute -right-20 -bottom-24 h-80 w-80 rounded-full opacity-30"
+        style={{ background: 'radial-gradient(circle, rgb(196 163 90 / 0.45), transparent 70%)' }}
+      />
+      <Crest className="top-6 right-6 brightness-0 invert opacity-85" />
+      <p className="font-mono text-base tracking-[0.16em] uppercase text-[#d8b26a]">{kicker}</p>
+      <div>
+        <h1 className="font-display max-w-[18ch] text-5xl leading-[1.08] font-semibold tracking-tight sm:text-6xl">
+          {title}
+        </h1>
+        <p className="mt-6 max-w-[36ch] text-2xl leading-snug text-white/75">{text}</p>
+      </div>
+      <div className="h-1 w-24 rounded-full" style={{ background: gold }} />
     </div>
   )
 }
 
 function Kicker({ children }: { children: ReactNode }) {
   return (
-    <p className="font-mono text-base tracking-wide" style={{ color: ink }}>
+    <p className="font-mono text-[0.95rem] tracking-[0.12em] uppercase" style={{ color: ink }}>
       {children}
     </p>
   )
 }
 
-/** Заголовок-утверждение: крупно, одна мысль */
 function H({ children }: { children: ReactNode }) {
   return (
-    <h1 className="font-display mt-2 max-w-5xl text-5xl leading-[1.08] font-semibold tracking-tight">
+    <h1 className="font-display mt-2 max-w-[22ch] text-[2.65rem] leading-[1.1] font-semibold tracking-tight text-[#102536]">
       {children}
     </h1>
   )
 }
 
-function Points({ items }: { items: string[] }) {
+function Lead({ children }: { children: ReactNode }) {
   return (
-    <ul className="mt-6 flex min-h-0 flex-1 flex-col gap-3">
+    <p className="mt-3 max-w-[46ch] text-xl leading-snug" style={{ color: mute }}>
+      {children}
+    </p>
+  )
+}
+
+function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={`rounded-2xl border bg-white px-5 py-4 ${className}`}
+      style={{ borderColor: line, boxShadow: shadow }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function Shot({
+  src,
+  alt,
+  className = '',
+  caption,
+}: {
+  src: string
+  alt: string
+  className?: string
+  caption?: string
+}) {
+  return (
+    <figure
+      className={`relative overflow-hidden rounded-2xl border ${className}`}
+      style={{ borderColor: line, boxShadow: shadow, background: '#d5e0e8' }}
+    >
+      <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#104862]/25 via-transparent to-transparent" />
+      {caption ? (
+        <figcaption className="absolute right-3 bottom-3 rounded-full bg-white/92 px-3 py-1 font-mono text-[11px] tracking-wide text-[#104862]">
+          {caption}
+        </figcaption>
+      ) : null}
+    </figure>
+  )
+}
+
+function Concept({ term, def }: { term: string; def: string }) {
+  return (
+    <Panel className="flex min-h-0 flex-col justify-between">
+      <p className="font-mono text-sm tracking-wide" style={{ color: ink }}>
+        {term}
+      </p>
+      <p className="mt-3 text-xl leading-snug font-medium text-[#1a2f3c]">{def}</p>
+    </Panel>
+  )
+}
+
+function RowList({
+  items,
+}: {
+  items: { n?: string; title: string; text: string }[]
+}) {
+  return (
+    <ol className="mt-5 flex min-h-0 flex-1 flex-col gap-2.5">
+      {items.map((item, i) => (
+        <li
+          key={item.title}
+          className="grid min-h-0 flex-1 grid-cols-[3rem_13.5rem_1fr] items-center gap-4 rounded-2xl border bg-white px-5"
+          style={{ borderColor: line, boxShadow: shadow }}
+        >
+          <span className="font-mono text-lg" style={{ color: ink }}>
+            {item.n ?? String(i + 1).padStart(2, '0')}
+          </span>
+          <span className="font-display text-2xl leading-tight font-semibold">{item.title}</span>
+          <span className="text-xl leading-snug" style={{ color: mute }}>
+            {item.text}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-5 flex min-h-0 flex-1 flex-col gap-2.5">
       {items.map((item) => (
         <li
           key={item}
-          className="flex flex-1 items-center rounded-2xl border px-6 text-2xl leading-snug font-medium"
-          style={{ background: card, borderColor: line, color: '#243746' }}
+          className="flex min-h-0 flex-1 items-center rounded-2xl border bg-white px-5 text-xl leading-snug"
+          style={{ borderColor: line, boxShadow: shadow, color: mute }}
         >
+          <span className="mr-4 inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: gold }} />
           {item}
         </li>
       ))}
@@ -122,30 +221,16 @@ function Points({ items }: { items: string[] }) {
   )
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Metric({ value, label }: { value: string; label: string }) {
   return (
-    <div
-      className="flex flex-1 flex-col justify-center rounded-2xl border px-6 py-5"
-      style={{ background: card, borderColor: line }}
-    >
+    <Panel className="flex min-h-0 flex-1 flex-col justify-between">
       <p className="font-display text-5xl leading-none font-semibold" style={{ color: ink }}>
         {value}
       </p>
-      <p className="mt-4 text-2xl leading-snug" style={{ color: muted }}>
+      <p className="mt-4 text-xl leading-snug" style={{ color: mute }}>
         {label}
       </p>
-    </div>
-  )
-}
-
-function QuoteSlide({ kicker, line: quote }: { kicker: string; line: string }) {
-  return (
-    <Frame>
-      <Kicker>{kicker}</Kicker>
-      <p className="font-display mt-10 max-w-4xl text-5xl leading-[1.12] font-semibold tracking-tight">
-        {quote}
-      </p>
-    </Frame>
+    </Panel>
   )
 }
 
@@ -164,523 +249,723 @@ export const ai4Deck: DeckDefinition = {
     {
       id: 'agenda',
       content: (
-        <Frame>
-          <Kicker>70–75 минут</Kicker>
-          <H>Сегодня — четыре блока</H>
-          <Points
+        <Shell>
+          <Kicker>01 · 70–75 минут</Kicker>
+          <H>Что разберём сегодня</H>
+          <Lead>Лекция про рабочие контуры: модели, лаборатории, учёба и пилоты в Горном.</Lead>
+          <RowList
             items={[
-              'Наука: модели, которые уже дают цифры',
-              'Лаборатории, где робот и ИИ работают вместе',
-              'Учёба: где ИИ экономит часы преподавателя',
-              'Что можно запустить в Горном за один семестр',
+              { title: 'Контекст', text: 'Почему обычный чат не тянет науку и университет.' },
+              { title: 'AI4Science', text: 'AlphaFold, GNoME, A-Lab, SAMPLE — понятия и цифры.' },
+              { title: 'AI4Education', text: 'Педдизайн, обратная связь, честность, роль преподавателя.' },
+              { title: 'Практика', text: 'Три пилота, метрики, четыре недели запуска.' },
             ]}
           />
-        </Frame>
+        </Shell>
       ),
     },
 
     {
-      id: 'not-chatgpt',
+      id: 'problem',
       content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.15fr_0.85fr] gap-8">
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[1.08fr_0.92fr] gap-7">
             <div className="flex min-h-0 flex-col">
-              <Kicker>С чего начнём</Kicker>
+              <Kicker>02 · проблема</Kicker>
               <H>Обычный чат для науки и учёбы слаб</H>
-              <Points
+              <Bullets
                 items={[
-                  'Путает формулы, единицы и ссылки',
-                  'Звучит уверенно — даже когда врёт',
-                  'Не оставляет следа: нельзя повторить результат',
+                  'Путает формулы, единицы измерения и ссылки',
+                  'Звучит уверенно — даже когда выдумывает факты',
+                  'Не оставляет версии данных и протокола проверки',
+                  'В вузе ставки выше: оценка, публикация, безопасность опыта',
                 ]}
               />
             </div>
-            <Shot src="/ai4/ai4-hero.jpg" alt="" className="h-full min-h-0" />
+            <Shot src="/ai4/web/data.jpg" alt="Данные на экране" className="h-full min-h-0" caption="данные ≠ вывод" />
           </div>
-        </Frame>
+        </Shell>
       ),
     },
 
     {
-      id: 'two-names',
+      id: 'concepts-map',
       content: (
-        <Frame>
-          <Kicker>Два названия — одна идея</Kicker>
-          <H>ИИ внутри метода, а не вместо метода</H>
-          <div className="mt-8 grid min-h-0 flex-1 grid-cols-2 gap-5">
-            <div
-              className="flex flex-col justify-between rounded-2xl border px-7 py-6"
-              style={{ background: card, borderColor: line }}
-            >
-              <p className="font-mono text-lg" style={{ color: ink }}>
-                AI4Science
-              </p>
-              <p className="mt-6 font-display text-4xl leading-tight font-semibold">
-                Ускорить проверку гипотез
-              </p>
-              <p className="mt-6 text-2xl leading-snug" style={{ color: muted }}>
-                Модель предлагает. Эксперимент решает.
-              </p>
-            </div>
-            <div
-              className="flex flex-col justify-between rounded-2xl border px-7 py-6"
-              style={{ background: card, borderColor: line }}
-            >
-              <p className="font-mono text-lg" style={{ color: ink }}>
-                AI4Education
-              </p>
-              <p className="mt-6 font-display text-4xl leading-tight font-semibold">
-                Ускорить подготовку курса
-              </p>
-              <p className="mt-6 text-2xl leading-snug" style={{ color: muted }}>
-                Модель черновит. Преподаватель утверждает.
-              </p>
-            </div>
+        <Shell>
+          <Kicker>03 · основные понятия</Kicker>
+          <H>Словарь лекции — держим на виду</H>
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-3 gap-3">
+            <Concept term="AI4Science" def="ИИ внутри научного метода: модель + проверка опытом." />
+            <Concept term="Спец. БФМ" def="Модель под домен: структуры, спектры, статьи, симуляции." />
+            <Concept term="Пайплайн" def="Цепочка с версиями: данные → вывод → валидация → артефакт." />
+            <Concept term="Гипотеза" def="Утверждение, которое можно опровергнуть контролем." />
+            <Concept term="AI4Education" def="ИИ в проектировании курса, сопровождении и фидбеке." />
+            <Concept term="Педдизайн" def="Сначала исходы и доказательства, потом задания." />
           </div>
-        </Frame>
+        </Shell>
+      ),
+    },
+
+    {
+      id: 'two-fields',
+      content: (
+        <Shell>
+          <Kicker>04 · два контура</Kicker>
+          <H>Одна инфраструктура — разные цели</H>
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-2 gap-5">
+            <Panel className="flex flex-col justify-between">
+              <div>
+                <p className="font-mono text-sm" style={{ color: ink }}>
+                  AI4Science
+                </p>
+                <p className="font-display mt-3 text-4xl font-semibold">Наука</p>
+                <p className="mt-4 text-xl leading-snug" style={{ color: mute }}>
+                  Цель — воспроизводимый факт или свойство. Модель предлагает, эксперимент решает.
+                </p>
+              </div>
+              <p className="mt-8 font-mono text-sm" style={{ color: gold }}>
+                критерий — проверка
+              </p>
+            </Panel>
+            <Panel className="flex flex-col justify-between">
+              <div>
+                <p className="font-mono text-sm" style={{ color: ink }}>
+                  AI4Education
+                </p>
+                <p className="font-display mt-3 text-4xl font-semibold">Образование</p>
+                <p className="mt-4 text-xl leading-snug" style={{ color: mute }}>
+                  Цель — компетенция студента. Модель черновит, преподаватель утверждает и оценивает.
+                </p>
+              </div>
+              <p className="mt-8 font-mono text-sm" style={{ color: gold }}>
+                критерий — учебный результат
+              </p>
+            </Panel>
+          </div>
+        </Shell>
       ),
     },
 
     {
       id: 'part1',
-      content: <QuoteSlide kicker="Часть I" line="AI4Science: от предсказания к веществу" />,
-    },
-
-    {
-      id: 'alphafold',
       content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-8">
-            <div className="flex min-h-0 flex-col">
-              <Kicker>Биология</Kicker>
-              <H>AlphaFold изменил структурную биологию</H>
-              <Points
-                items={[
-                  'Считает 3D-форму белка за минуты, не годы',
-                  'AlphaFold 3 берёт и комплексы молекул',
-                  'Спорные случаи всё равно проверяют в лаборатории',
-                ]}
-              />
-            </div>
-            <Shot src="/ai4/ai4-foundation.jpg" alt="" className="h-full min-h-0" />
-          </div>
-        </Frame>
+        <SectionInk
+          kicker="Часть I"
+          title="AI4Science"
+          text="Специализированные модели, пайплайны, гипотезы и интеллектуальные лаборатории."
+        />
       ),
     },
 
     {
-      id: 'gnome',
+      id: 'foundation',
       content: (
-        <Frame>
-          <Kicker>Материалы</Kicker>
-          <H>GNoME нашёл сотни тысяч кристаллов «на бумаге»</H>
-          <div className="mt-8 grid min-h-0 flex-1 grid-cols-2 gap-5">
-            <Stat value="10⁵+" label="кандидатов структур от модели DeepMind" />
-            <Stat value="Шаг 2" label="нужен синтез. Пока не сделали — это ещё не материал" />
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-7">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>05 · специализированные БФМ</Kicker>
+              <H>Не общий чат — модель под научный домен</H>
+              <Bullets
+                items={[
+                  'Обучены на статьях, структурах, спектрах, симуляциях',
+                  'Понимают форматы дисциплины: единицы, протоколы, ограничения',
+                  'Дают черновик гипотез и обзора литературы',
+                  'Оценивают на предметных бенчмарках, не на бытовых тестах',
+                ]}
+              />
+            </div>
+            <Shot src="/ai4/ai4-foundation.jpg" alt="Научная модель" className="h-full min-h-0" caption="foundation model" />
           </div>
-        </Frame>
+        </Shell>
+      ),
+    },
+
+    {
+      id: 'cases-models',
+      content: (
+        <Shell>
+          <Kicker>06 · кейсы моделей</Kicker>
+          <H>Что уже сработало</H>
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-2 gap-3">
+            <Panel>
+              <p className="font-mono text-sm" style={{ color: ink }}>
+                AlphaFold / AF3
+              </p>
+              <p className="mt-2 font-display text-2xl font-semibold">Структуры белков и комплексов</p>
+              <p className="mt-3 text-lg leading-snug" style={{ color: mute }}>
+                Считает 3D за минуты вместо лет. Спорные случаи всё равно проверяют в лаборатории.
+              </p>
+            </Panel>
+            <Panel>
+              <p className="font-mono text-sm" style={{ color: ink }}>
+                GNoME
+              </p>
+              <p className="mt-2 font-display text-2xl font-semibold">Кристаллические кандидаты</p>
+              <p className="mt-3 text-lg leading-snug" style={{ color: mute }}>
+                Сотни тысяч структур «на бумаге». Материал начинается только после синтеза.
+              </p>
+            </Panel>
+            <Panel>
+              <p className="font-mono text-sm" style={{ color: ink }}>
+                Научные LLM
+              </p>
+              <p className="mt-2 font-display text-2xl font-semibold">Литература и протоколы</p>
+              <p className="mt-3 text-lg leading-snug" style={{ color: mute }}>
+                Поиск и извлечение рецептов. Цитаты и числа требуют ручной верификации.
+              </p>
+            </Panel>
+            <Panel>
+              <p className="font-mono text-sm" style={{ color: ink }}>
+                Доменные модели
+              </p>
+              <p className="mt-2 font-display text-2xl font-semibold">Молекулы, климат, геоданные</p>
+              <p className="mt-3 text-lg leading-snug" style={{ color: mute }}>
+                Выигрывают у общего чата на форматах конкретной дисциплины.
+              </p>
+            </Panel>
+          </div>
+        </Shell>
       ),
     },
 
     {
       id: 'gap',
       content: (
-        <Frame>
-          <Kicker>Главный разрыв</Kicker>
-          <H>Считать кандидатов мы умеем быстрее, чем проверять</H>
-          <Points
-            items={[
-              'Модель выдаёт тысячи вариантов за ночь',
-              'Лаборатория успевает десятки опытов за недели',
-              'ИИ полезен, когда закрывает именно этот разрыв',
-            ]}
-          />
-        </Frame>
-      ),
-    },
-
-    {
-      id: 'alab',
-      content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[0.95fr_1.05fr] gap-8">
-            <Shot src="/ai4/ai4-lab.jpg" alt="" className="h-full min-h-0" />
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[0.9fr_1.1fr] gap-7">
+            <Shot src="/ai4/web/microscope.jpg" alt="Лаборатория" className="h-full min-h-0" />
             <div className="flex min-h-0 flex-col">
-              <Kicker>A-Lab · Berkeley · Nature 2023</Kicker>
-              <H>За 17 дней робот получил 36 соединений из 57</H>
-              <Points
+              <Kicker>07 · главный разрыв</Kicker>
+              <H>Считать кандидатов быстрее, чем проверять</H>
+              <Bullets
                 items={[
-                  'Искал рецепты в статьях',
-                  'Считал стабильность, крутил синтез сам',
-                  'Потом спорили: автомат иногда путал фазы',
+                  'Модель выдаёт тысячи вариантов за ночь',
+                  'Лаборатория успевает десятки опытов за недели',
+                  'AI4Science полезен, когда закрывает именно этот разрыв',
+                  'Без эксперимента список кандидатов — ещё не знание',
                 ]}
               />
             </div>
           </div>
-        </Frame>
+        </Shell>
       ),
     },
 
     {
-      id: 'sample',
+      id: 'pipeline',
       content: (
-        <Frame>
-          <Kicker>SAMPLE · Nature Chem. Eng. 2024</Kicker>
-          <H>Четыре агента искали более стойкие ферменты</H>
-          <div className="mt-8 grid min-h-0 flex-1 grid-cols-2 gap-5">
-            <Stat value="+12 °C" label="и выше к термостабильности относительно старта" />
-            <Stat value="< 2%" label="пространства последовательностей успели обойти" />
-          </div>
-        </Frame>
-      ),
-    },
-
-    {
-      id: 'lab-human',
-      content: (
-        <Frame>
-          <Kicker>Важно</Kicker>
-          <H>Робот ускоряет цикл. Истину подписывает человек</H>
-          <Points
+        <Shell>
+          <Kicker>08 · научный пайплайн</Kicker>
+          <H>От статьи к опыту — по шагам</H>
+          <RowList
             items={[
-              'Датчик ошибся — агент учится на мусоре',
-              'Спектр «красивый» ≠ соединение верное',
-              'Цель опыта и границы безопасности задаём мы',
+              { n: '01', title: 'Корпус', text: 'Статьи и патенты → извлечение рецептур (NLP).' },
+              { n: '02', title: 'Скрининг', text: 'Модель свойств отсеивает слабые кандидаты.' },
+              { n: '03', title: 'План', text: 'Активное обучение выбирает следующий синтез.' },
+              { n: '04', title: 'Исполнение', text: 'Робот или лаборант: навески, спектр, лог.' },
+              { n: '05', title: 'Решение', text: 'Человек подтверждает фазу; неудача тоже в датасет.' },
             ]}
           />
-        </Frame>
+        </Shell>
       ),
     },
 
     {
-      id: 'hypotheses',
+      id: 'hypothesis',
       content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-8">
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-7">
             <div className="flex min-h-0 flex-col">
-              <Kicker>Гипотезы</Kicker>
-              <H>Придумать можно пятьдесят. Доказать — единицы</H>
-              <Points
+              <Kicker>09 · гипотезы</Kicker>
+              <H>Генерация и доказательство — разные роли</H>
+              <div className="mt-5 grid min-h-0 flex-1 grid-cols-2 gap-3">
+                <Panel className="flex flex-col">
+                  <p className="font-display text-2xl font-semibold">Модель</p>
+                  <ul className="mt-4 space-y-3 text-lg leading-snug" style={{ color: mute }}>
+                    <li>Варианты гипотез</li>
+                    <li>Предсказание величины</li>
+                    <li>Дешёвые проверки</li>
+                    <li>Черновик протокола</li>
+                  </ul>
+                </Panel>
+                <Panel className="flex flex-col">
+                  <p className="font-display text-2xl font-semibold">Человек</p>
+                  <ul className="mt-4 space-y-3 text-lg leading-snug" style={{ color: mute }}>
+                    <li>Фальсифицируемая формулировка</li>
+                    <li>Контроль и слепой тест</li>
+                    <li>Отказ от «красивой» ошибки</li>
+                    <li>Подпись своим именем</li>
+                  </ul>
+                </Panel>
+              </div>
+            </div>
+            <Shot src="/ai4/ai4-hypothesis.jpg" alt="Проверка гипотез" className="h-full min-h-0" />
+          </div>
+        </Shell>
+      ),
+    },
+
+    {
+      id: 'labs',
+      content: (
+        <Shell>
+          <Kicker>10 · интеллектуальные лаборатории</Kicker>
+          <H>Платформы и цифры</H>
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-2 gap-3">
+            <Panel>
+              <p className="font-mono text-sm" style={{ color: ink }}>
+                A-Lab · Nature 2023
+              </p>
+              <p className="mt-2 font-display text-3xl font-semibold">
+                36 из 57 <span className="text-2xl font-medium" style={{ color: mute }}>за 17 дней</span>
+              </p>
+              <p className="mt-3 text-lg leading-snug" style={{ color: mute }}>
+                Автономный синтез неорганики. Потом спорили о точности авто-идентификации фаз.
+              </p>
+            </Panel>
+            <Panel>
+              <p className="font-mono text-sm" style={{ color: ink }}>
+                SAMPLE · 2024
+              </p>
+              <p className="mt-2 font-display text-3xl font-semibold">
+                +12 °C <span className="text-2xl font-medium" style={{ color: mute }}>и выше</span>
+              </p>
+              <p className="mt-3 text-lg leading-snug" style={{ color: mute }}>
+                Self-driving инженерия белков. Агенты обошли &lt;2% пространства последовательностей.
+              </p>
+            </Panel>
+            <Panel>
+              <p className="font-mono text-sm" style={{ color: ink }}>
+                Coscientist
+              </p>
+              <p className="mt-2 font-display text-2xl font-semibold">План → робот → измерение</p>
+              <p className="mt-3 text-lg leading-snug" style={{ color: mute }}>
+                LLM-агент стыкуется с оборудованием и оптимизирует реакцию.
+              </p>
+            </Panel>
+            <Panel>
+              <p className="font-mono text-sm" style={{ color: ink }}>
+                Virtual Lab
+              </p>
+              <p className="mt-2 font-display text-2xl font-semibold">Команда агентов + AlphaFold</p>
+              <p className="mt-3 text-lg leading-snug" style={{ color: mute }}>
+                Пример: 92 кандидата нанотел; часть проверена экспериментально.
+              </p>
+            </Panel>
+          </div>
+        </Shell>
+      ),
+    },
+
+    {
+      id: 'lab-photo',
+      content: (
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[0.95fr_1.05fr] gap-7">
+            <Shot src="/ai4/web/robot.jpg" alt="Робот в лаборатории" className="h-full min-h-0" caption="автономия ≠ истина" />
+            <div className="flex min-h-0 flex-col">
+              <Kicker>11 · осторожность</Kicker>
+              <H>Робот ускоряет цикл. Истину подписывает человек</H>
+              <Bullets
                 items={[
-                  'Модель: варианты и дешёвые проверки',
-                  'Мы: контроль, слепой тест, отказ от красивой ошибки',
-                  'В отчёте пишем имя, а не «так сказала модель»',
+                  'Ошибка датчика отравляет обучение агента',
+                  '«Красивый» спектр не значит верную фазу',
+                  'Цель опыта и границы безопасности задаём мы',
+                  'Критика A-Lab: автомат иногда путал идентификацию',
                 ]}
               />
             </div>
-            <Shot src="/ai4/ai4-hypothesis.jpg" alt="" className="h-full min-h-0" />
           </div>
-        </Frame>
+        </Shell>
       ),
     },
 
     {
-      id: 'science-ask',
+      id: 'science-check',
       content: (
-        <Frame>
-          <Kicker>Перед тем как верить</Kicker>
-          <H>Пять коротких вопросов к любому выводу</H>
-          <Points
+        <Shell>
+          <Kicker>12 · чек-лист AI4Science</Kicker>
+          <H>Перед тем как верить выводу</H>
+          <RowList
             items={[
-              'Откуда данные и не утекли ли они в обучение?',
-              'Есть ли простая база, которую модель бьёт?',
-              'Повторит ли результат другая лаборатория?',
-              'Умеет ли система сказать «не знаю»?',
-              'Сохранены код, версии и сырые измерения?',
+              { title: 'Данные', text: 'Источник, утечка теста в обучение, единицы, пропуски.' },
+              { title: 'База', text: 'Бьёт ли модель простое правило на том же наборе?' },
+              { title: 'Внешняя проверка', text: 'Повторит ли результат другая лаборатория?' },
+              { title: 'Отказ', text: 'Умеет ли система сказать «не знаю»?' },
+              { title: 'Артефакты', text: 'Код, seed, версии, сырые измерения — можно повторить.' },
             ]}
           />
-        </Frame>
+        </Shell>
       ),
     },
 
     {
       id: 'bridge',
       content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-8">
-            <div className="flex min-h-0 flex-col justify-center">
-              <Kicker>Мост</Kicker>
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-7">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>13 · мост</Kicker>
               <H>В учёбе та же логика — другая цель</H>
-              <Points
+              <RowList
                 items={[
-                  'В науке цель — факт, который можно повторить',
-                  'В учёбе цель — навык, который студент защитит',
-                  'И там и там черновик модели ≠ финальный вердикт',
+                  { title: 'Наука', text: 'Факт, который можно повторить.' },
+                  { title: 'Учёба', text: 'Навык, который студент защитит.' },
+                  { title: 'Общее', text: 'Черновик модели ≠ финальный вердикт.' },
+                  { title: 'Риск', text: 'В аудитории ошибка часто скрытая, не как в лаборатории.' },
                 ]}
               />
             </div>
-            <Shot src="/ai4/ai4-education.jpg" alt="" className="h-full min-h-0" />
+            <Shot src="/ai4/web/classroom.jpg" alt="Аудитория" className="h-full min-h-0" />
           </div>
-        </Frame>
+        </Shell>
       ),
     },
 
     {
       id: 'part2',
-      content: <QuoteSlide kicker="Часть II" line="AI4Education: меньше рутины, больше смысла" />,
-    },
-
-    {
-      id: 'teacher-hours',
       content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.1fr_0.9fr] gap-8">
-            <div className="flex min-h-0 flex-col">
-              <Kicker>Где ИИ реально экономит время</Kicker>
-              <H>Черновики и первый разбор — да. Оценку — нет</H>
-              <Points
-                items={[
-                  'Варианты задач одной сложности',
-                  'Первые комментарии по рубрике',
-                  'Сводка: где «просел» весь поток',
-                ]}
-              />
-            </div>
-            <Shot src="/ai4/ai4-peddesign.jpg" alt="" className="h-full min-h-0" />
-          </div>
-        </Frame>
+        <SectionInk
+          kicker="Часть II"
+          title="AI4Education"
+          text="Педагогический дизайн, учебный процесс, обратная связь и академическая честность."
+        />
       ),
     },
 
     {
-      id: 'module-example',
+      id: 'edu-where',
       content: (
-        <Frame>
-          <Kicker>Пример модуля</Kicker>
-          <H>«Анализ данных эксперимента» за пять шагов</H>
-          <Points
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-7">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>14 · где экономит часы</Kicker>
+              <H>Черновики и первый разбор — да. Оценку — нет</H>
+              <Bullets
+                items={[
+                  'Черновик РПД и фонда оценочных средств',
+                  'Варианты задач одной сложности',
+                  'Первичный разбор письменных работ по рубрике',
+                  'Сводка по потоку: какие темы «просели»',
+                ]}
+              />
+            </div>
+            <Shot src="/ai4/ai4-peddesign.jpg" alt="Педдизайн" className="h-full min-h-0" />
+          </div>
+        </Shell>
+      ),
+    },
+
+    {
+      id: 'ped-example',
+      content: (
+        <Shell>
+          <Kicker>15 · пример модуля</Kicker>
+          <H>«Анализ данных эксперимента»</H>
+          <Lead>Понятия на слайде — как собрать модуль с ИИ без потери смысла.</Lead>
+          <RowList
             items={[
-              'Исход: студент объясняет выбор метода',
-              'Сдача: ноутбук, отчёт, короткая защита',
-              'ИИ: черновик заданий и ловли типовых ошибок',
-              'Без ИИ: устный ответ «почему именно так»',
+              { n: '01', title: 'Исход', text: 'Студент объясняет выбор метода обработки.' },
+              { n: '02', title: 'Доказательство', text: 'Ноутбук + отчёт + короткая защита.' },
+              { n: '03', title: 'Роль ИИ', text: 'Черновик заданий и ловли типовых ошибок кода.' },
+              { n: '04', title: 'Без ИИ', text: 'Устный ответ «почему именно этот метод».' },
+              { n: '05', title: 'Метрика', text: 'Время проверки ↓, полнота рубрики ↑.' },
             ]}
           />
-        </Frame>
+        </Shell>
       ),
     },
 
     {
       id: 'feedback',
       content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[0.9fr_1.1fr] gap-8">
-            <Shot src="/ai4/ai4-feedback.jpg" alt="" className="h-full min-h-0" />
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[0.9fr_1.1fr] gap-7">
+            <Shot src="/ai4/ai4-feedback.jpg" alt="Обратная связь" className="h-full min-h-0" />
             <div className="flex min-h-0 flex-col">
-              <Kicker>Обратная связь</Kicker>
-              <H>Пишите так, чтобы было что исправить</H>
-              <Points
+              <Kicker>16 · обратная связь</Kicker>
+              <H>Критерий → наблюдение → что исправить</H>
+              <Bullets
                 items={[
-                  'Не «хорошо», а критерий и конкретный пробел',
-                  'Спорные случаи — только к преподавателю',
+                  'Не общее «хорошо», а привязка к рубрике',
+                  'Пример: «нет единиц расхода — добавьте м³/ч»',
+                  'Спорные случаи эскалируются преподавателю',
                   'Студент заранее знает, где ИИ разрешён',
                 ]}
               />
             </div>
           </div>
-        </Frame>
+        </Shell>
       ),
     },
 
     {
       id: 'honesty',
       content: (
-        <Frame>
-          <Kicker>Честность</Kicker>
-          <H>Политика курса сильнее любого детектора</H>
-          <div className="mt-8 grid min-h-0 flex-1 grid-cols-2 gap-5">
-            <div
-              className="flex flex-col rounded-2xl border px-7 py-6"
-              style={{ background: card, borderColor: line }}
-            >
-              <p className="font-display text-3xl font-semibold">Можно</p>
-              <ul className="mt-6 space-y-4 text-2xl leading-snug" style={{ color: muted }}>
-                <li>Правка текста и перевод</li>
-                <li>Разбор ошибки в коде</li>
-                <li>План обзора — с пометкой инструмента</li>
+        <Shell>
+          <Kicker>17 · академическая честность</Kicker>
+          <H>Политика курса сильнее детектора</H>
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-2 gap-5">
+            <Panel className="flex flex-col">
+              <p className="font-display text-3xl font-semibold">Разрешить явно</p>
+              <ul className="mt-5 space-y-3 text-xl leading-snug" style={{ color: mute }}>
+                <li>Редактура и перевод</li>
+                <li>Разбор ошибки компиляции</li>
+                <li>План обзора — с указанием инструмента</li>
               </ul>
-            </div>
-            <div
-              className="flex flex-col rounded-2xl border px-7 py-6"
-              style={{ background: card, borderColor: line }}
-            >
+            </Panel>
+            <Panel className="flex flex-col">
               <p className="font-display text-3xl font-semibold">Под контролем</p>
-              <ul className="mt-6 space-y-4 text-2xl leading-snug" style={{ color: muted }}>
+              <ul className="mt-5 space-y-3 text-xl leading-snug" style={{ color: mute }}>
                 <li>Контрольная в аудитории</li>
                 <li>Устная защита</li>
-                <li>Свои данные и журнал работы</li>
+                <li>Свои данные, git, журнал работы</li>
               </ul>
-            </div>
+            </Panel>
           </div>
-        </Frame>
+        </Shell>
+      ),
+    },
+
+    {
+      id: 'teacher',
+      content: (
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-7">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>18 · роль преподавателя</Kicker>
+              <H>Куда уходит сэкономленное время</H>
+              <RowList
+                items={[
+                  { title: 'Снимаем', text: 'Однотипные варианты, первичный скрининг структуры.' },
+                  { title: 'Оставляем', text: 'Цели модуля, сложные кейсы, этика, спорные оценки.' },
+                  { title: 'Добавляем', text: 'Аудит ИИ: какие ошибки модель пропускает системно.' },
+                  { title: 'Риск', text: 'Финальная оценка модели убивает доверие.' },
+                ]}
+              />
+            </div>
+            <Shot src="/ai4/web/team.jpg" alt="Команда" className="h-full min-h-0" />
+          </div>
+        </Shell>
       ),
     },
 
     {
       id: 'gorny',
       content: (
-        <Frame>
-          <Kicker>Горный · три пилота</Kicker>
-          <H>Что реально попробовать в этом семестре</H>
-          <Points
-            items={[
-              'НИРС: ИИ помогает со списком статей — ссылки студент проверяет сам',
-              'Лаба: ИИ пишет черновик инструкции — утверждает преподаватель',
-              'Отчёты: авторазбор по рубрике — оценку ставит человек',
-            ]}
-          />
-        </Frame>
+        <Shell>
+          <Kicker>19 · пилоты для Горного</Kicker>
+          <H>Три сценария на семестр</H>
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-[1.15fr_0.85fr] gap-5">
+            <div className="flex min-h-0 flex-col gap-3">
+              <Panel className="flex-1">
+                <p className="font-mono text-sm" style={{ color: ink }}>
+                  01 · НИРС
+                </p>
+                <p className="mt-2 text-xl font-medium">
+                  ИИ помогает со списком статей — ссылки студент проверяет сам.
+                </p>
+              </Panel>
+              <Panel className="flex-1">
+                <p className="font-mono text-sm" style={{ color: ink }}>
+                  02 · Лабораторный практикум
+                </p>
+                <p className="mt-2 text-xl font-medium">
+                  ИИ пишет черновик инструкции — утверждает преподаватель.
+                </p>
+              </Panel>
+              <Panel className="flex-1">
+                <p className="font-mono text-sm" style={{ color: ink }}>
+                  03 · Письменные работы
+                </p>
+                <p className="mt-2 text-xl font-medium">
+                  Авторазбор по рубрике — оценку и допуск ставит человек.
+                </p>
+              </Panel>
+            </div>
+            <Shot src="/ai4/web/books.jpg" alt="Библиотека" className="h-full min-h-0" />
+          </div>
+        </Shell>
       ),
     },
 
     {
-      id: 'four-weeks',
+      id: 'runbook',
       content: (
-        <Frame>
-          <Kicker>Запуск</Kicker>
-          <H>Четыре недели — и решение: оставить или закрыть</H>
-          <Points
-            items={[
-              'Неделя 1: одна боль и правила для группы',
-              'Неделя 2: рубрика, доступ, где лежат логи',
-              'Неделя 3: прогон на 10–15 работах',
-              'Неделя 4: сравнили с ручным разбором — решили',
-            ]}
-          />
-        </Frame>
+        <Shell>
+          <Kicker>20 · запуск за 4 недели</Kicker>
+          <H>Короткий runbook</H>
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-4 gap-3">
+            {[
+              ['Нед. 1', 'Цель и запреты', 'Одна боль. Письменные правила для группы.'],
+              ['Нед. 2', 'Контур', 'Рубрика, доступы, где лежат логи.'],
+              ['Нед. 3', 'Прогон', '10–15 работ: автофидбек vs ручной разбор.'],
+              ['Нед. 4', 'Решение', 'Оставить, править или закрыть. Отчёт кафедре.'],
+            ].map(([t, h, d]) => (
+              <Panel key={t} className="flex flex-col justify-between">
+                <div>
+                  <p className="font-mono text-sm" style={{ color: gold }}>
+                    {t}
+                  </p>
+                  <p className="font-display mt-3 text-2xl font-semibold">{h}</p>
+                </div>
+                <p className="mt-6 text-lg leading-snug" style={{ color: mute }}>
+                  {d}
+                </p>
+              </Panel>
+            ))}
+          </div>
+        </Shell>
       ),
     },
 
     {
       id: 'metrics',
       content: (
-        <Frame>
-          <Kicker>Как поймём, что пилот сработал</Kicker>
+        <Shell>
+          <Kicker>21 · метрики пилота</Kicker>
           <H>Считаем четыре вещи — не «вайб»</H>
-          <div className="mt-8 grid min-h-0 flex-1 grid-cols-2 gap-5">
-            <Stat value="Часы" label="сколько ушло на проверку до и после" />
-            <Stat value="Рубрика" label="доля работ с полным комплектом критериев" />
-            <Stat value="Инциденты" label="сколько споров про честность и ошибки ИИ" />
-            <Stat value="Понятность" label="опрос: фидбек помогает исправить работу?" />
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-2 gap-4">
+            <Metric value="Часы" label="сколько ушло на проверку до и после" />
+            <Metric value="Рубрика" label="доля работ с полным комплектом критериев" />
+            <Metric value="Инциденты" label="споры про честность и ошибки ИИ" />
+            <Metric value="Понятность" label="опрос: фидбек помогает исправить работу?" />
           </div>
-        </Frame>
+        </Shell>
       ),
     },
 
     {
       id: 'society',
       content: (
-        <Frame>
-          <Kicker>Студенческое общество</Kicker>
-          <H>Наша практическая работа на год</H>
-          <Points
-            items={[
-              'Раз в месяц — разбор живого кейса (A-Lab, политика курса, сбой модели)',
-              'Один-два пилота с кафедрами и короткий отчёт',
-              'Общий шаблон: как указывать ИИ в студенческой работе',
-            ]}
-          />
-        </Frame>
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[1.05fr_0.95fr] gap-7">
+            <div className="flex min-h-0 flex-col">
+              <Kicker>22 · студенческое общество</Kicker>
+              <H>Практическая работа на год</H>
+              <Bullets
+                items={[
+                  'Раз в месяц — разбор живого кейса (A-Lab, политика курса, сбой модели)',
+                  'Один-два пилота с кафедрами и короткий отчёт',
+                  'Шаблон: как указывать ИИ в студенческой работе',
+                  'Чек-листы: ссылки, единицы, воспроизводимость ноутбука',
+                ]}
+              />
+            </div>
+            <Shot src="/ai4/web/circuit.jpg" alt="Схемы" className="h-full min-h-0" />
+          </div>
+        </Shell>
       ),
     },
 
     {
       id: 'risks',
       content: (
-        <Frame>
-          <Kicker>Риски коротко</Kicker>
+        <Shell>
+          <Kicker>23 · риски</Kicker>
           <H>Пять мест, где всё ломается</H>
-          <Points
+          <RowList
             items={[
-              'Галлюцинация выглядит как факт',
-              'Работы студентов уезжают в чужой облачный сервис',
-              'Модель хуже помогает части аудитории',
-              'Человек разучивается думать без подсказки',
-              'Сервис сменил тариф — и контур лёг',
+              { title: 'Галлюцинации', text: 'Ложная структура или цитата звучит как факт.' },
+              { title: 'Утечка', text: 'Работы и журналы уезжают в чужой облачный сервис.' },
+              { title: 'Смещение', text: 'Модель хуже помогает отдельным группам или задачам.' },
+              { title: 'Зависимость', text: 'Теряется навык формулировать и считать самому.' },
+              { title: 'Вендор-лок', text: 'Смена тарифа API роняет учебный или научный контур.' },
             ]}
           />
-        </Frame>
+        </Shell>
       ),
     },
 
     {
       id: 'takeaways',
       content: (
-        <Frame>
-          <Kicker>На вынос</Kicker>
-          <H>Пять фраз, которые стоит запомнить</H>
-          <Points
+        <Shell>
+          <Kicker>24 · выводы</Kicker>
+          <H>Что унести с лекции</H>
+          <Bullets
             items={[
-              'AlphaFold и GNoME — про скорость. Истина — про опыт.',
-              'A-Lab за 17 дней: 36 из 57. И всё равно нужен глаз человека.',
-              'В учёбе ИИ пишет черновик. Оценку ставите вы.',
-              'Правила курса важнее детектора текста.',
-              'В Горном начинаем с малого: одна боль, одна группа, четыре недели.',
+              'AI4Science — AlphaFold/GNoME + пайплайн + лаборатория, не «умный чат»',
+              'Гипотезу модели засчитывают только после эксперимента и аудита',
+              'AI4Education экономит время на черновиках; стандарт ставит преподаватель',
+              'Политика курса важнее любых детекторов текста',
+              'В Горном — с малого: одна боль, одна группа, четыре недели, четыре метрики',
             ]}
           />
-        </Frame>
+        </Shell>
       ),
     },
 
     {
       id: 'questions',
       content: (
-        <Frame>
-          <Kicker>Обсудим</Kicker>
+        <Shell>
+          <Kicker>25 · дискуссия</Kicker>
           <H>Три вопроса в зал</H>
-          <Points
-            items={[
-              'Какой результат вашей лаборатории нельзя брать от модели без повторного опыта?',
-              'Какое задание на курсе сейчас легче всего сдать через ChatGPT?',
-              'Какую одну цифру примете за успех пилота за семестр?',
-            ]}
-          />
-        </Frame>
+          <div className="mt-5 grid min-h-0 flex-1 grid-cols-3 gap-4">
+            {[
+              ['Наука', 'Какой результат лаборатории нельзя брать от модели без повторного опыта?'],
+              ['Учёба', 'Какое задание на курсе сейчас легче всего сдать через ChatGPT?'],
+              ['Управление', 'Какую одну цифру примете за успех пилота за семестр?'],
+            ].map(([t, q]) => (
+              <Panel key={t} className="flex flex-col justify-between">
+                <p className="font-mono text-sm" style={{ color: gold }}>
+                  {t}
+                </p>
+                <p className="mt-6 text-xl leading-snug font-medium">{q}</p>
+              </Panel>
+            ))}
+          </div>
+        </Shell>
       ),
     },
 
     {
       id: 'sources',
       content: (
-        <Frame>
-          <Kicker>Откуда цифры</Kicker>
-          <H>Куда смотреть дальше</H>
-          <Points
+        <Shell>
+          <Kicker>26 · источники</Kicker>
+          <H>Откуда цифры и понятия</H>
+          <RowList
             items={[
-              'AlphaFold / AlphaFold 3 — Nature',
-              'A-Lab, Szymanski et al. — Nature, 2023',
-              'SAMPLE — Nature Chemical Engineering, 2024',
-              'GNoME + Materials Project',
-              'Локальные правила вуза по ИИ в учёбе и науке',
+              { title: 'AlphaFold / AF3', text: 'Nature — структуры и взаимодействия.' },
+              { title: 'A-Lab', text: 'Nature, 2023 — автономный синтез за 17 дней.' },
+              { title: 'SAMPLE', text: 'Nature Chem. Eng., 2024 — self-driving белки.' },
+              { title: 'GNoME', text: 'Скрининг кристаллов + связка с экспериментом.' },
+              { title: 'Педдизайн / ethics', text: 'Обратный дизайн, рубрики, приватность, честность.' },
             ]}
           />
-        </Frame>
+        </Shell>
       ),
     },
 
     {
       id: 'closing',
       content: (
-        <Frame>
-          <div className="grid h-full min-h-0 grid-cols-[1.2fr_0.8fr] gap-8">
+        <Shell>
+          <div className="grid h-full min-h-0 grid-cols-[1.15fr_0.85fr] gap-7">
             <div className="flex min-h-0 flex-col justify-between">
               <div>
-                <Kicker>Спасибо</Kicker>
+                <Kicker>27 · спасибо</Kicker>
                 <H>Скорость без проверки — риск. Проверка без инструментов — отставание.</H>
+                <Lead>
+                  Университету нужны оба контура: AI4Science и AI4Education — с понятиями, цифрами и
+                  ответственностью человека.
+                </Lead>
               </div>
-              <div
-                className="rounded-2xl border px-7 py-6"
-                style={{ background: card, borderColor: line }}
-              >
-                <p className="text-3xl font-semibold">Савельев Дмитрий Сергеевич</p>
-                <p className="mt-3 text-2xl leading-snug" style={{ color: muted }}>
+              <Panel>
+                <p className="text-2xl font-semibold">Савельев Дмитрий Сергеевич</p>
+                <p className="mt-2 text-lg" style={{ color: mute }}>
                   Научный руководитель студенческого общества исследования искусственного интеллекта
                 </p>
-              </div>
+                <p className="mt-4 font-mono text-sm" style={{ color: ink }}>
+                  СПбГУ императрицы Екатерины II · 2026
+                </p>
+              </Panel>
             </div>
-            <Shot src="/ai4/ai4-lab.jpg" alt="" className="h-full min-h-0" />
+            <Shot src="/ai4/web/lab.jpg" alt="Лаборатория" className="h-full min-h-0" />
           </div>
-        </Frame>
+        </Shell>
       ),
     },
   ],
