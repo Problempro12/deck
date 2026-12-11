@@ -33,6 +33,8 @@ export type Slide = {
 
 export type DeckDefinition = PresentationMeta & {
   slides: Slide[]
+  /** Фиксированный холст в пикселях: слайды верстаются под него и масштабируются целиком */
+  canvas?: { width: number; height: number }
 }
 
 export function deckHasNotes(deck: DeckDefinition): boolean {

@@ -1,0 +1,37 @@
+/** План лекции: разделы и минута начала каждого слайда. Нужен навигатору «керн». */
+export const SECTIONS = [
+  { key: 'start', label: 'Старт', first: 'hook' },
+  { key: 'science', label: 'Наука', first: 'mata' },
+  { key: 'study', label: 'Учёба', first: 'part2' },
+  { key: 'gorny', label: 'Горный', first: 'part3' },
+] as const
+
+export const MINUTES: Record<string, number> = {
+  hook: 2,
+  questions: 6,
+  mata: 8,
+  words: 11,
+  alphafold: 14,
+  gnome: 18,
+  gap: 21,
+  loop: 24,
+  correction: 28,
+  sample: 32,
+  division: 36,
+  checklist: 39,
+  part2: 43,
+  hands: 44,
+  backward: 47,
+  feedback: 51,
+  policy: 54,
+  grading: 58,
+  risks: 61,
+  part3: 64,
+  pilots: 65,
+  weeks: 67,
+  metrics: 69,
+  society: 71,
+  back: 72,
+  sources: 74,
+  thanks: 75,
+}

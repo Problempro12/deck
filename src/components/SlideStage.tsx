@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { aspectRatioValue } from '../lib/aspect'
+import { SlideCanvas, type CanvasSize } from './SlideCanvas'
+import { SlideMetaContext } from './SlideMeta'
 import { clampSlideIndex } from '../lib/slideIndex'
 import { getTheme, type DeckThemeId } from '../lib/themes'
 import type { AspectRatio, Slide } from '../types'
@@ -8,6 +10,8 @@ export type SlideStageProps = {
   slides: Slide[]
   aspect?: AspectRatio
   theme?: DeckThemeId
+  /** Если задан, слайды верстаются на фиксированном холсте и масштабируются целиком */
+  canvas?: CanvasSize
   title: string
   index: number
   onIndexChange: (index: number) => void
@@ -17,6 +21,7 @@ export function SlideStage({
   slides,
   aspect = '16:9',
   theme = 'dark-academic',
+  canvas,
   title,
   index,
   onIndexChange,
@@ -33,6 +38,7 @@ export function SlideStage({
   const current = slides[safeIndex]
   const themeTokens = getTheme(theme)
   const laserVisible = (laserArmed || laserHold) && laserPos
+  const slideIds = slides.map((slide) => slide.id)
 
   const goNext = useCallback(() => {
     onIndexChange(clampSlideIndex(safeIndex + 1, total))
@@ -150,9 +156,11 @@ export function SlideStage({
             if (!laserArmed) setLaserPos(null)
           }}
         >
-          <div className="absolute inset-0" key={current?.id}>
-            {current?.content}
-          </div>
+          <SlideMetaContext.Provider value={{ index: safeIndex, total, ids: slideIds }}>
+            <div className="absolute inset-0" key={current?.id}>
+              {canvas ? <SlideCanvas {...canvas}>{current?.content}</SlideCanvas> : current?.content}
+            </div>
+          </SlideMetaContext.Provider>
 
           {laserVisible ? (
             <div
@@ -248,9 +256,17 @@ export function SlideStage({
                 }`}
               >
                 <div className="relative bg-black" style={{ aspectRatio: aspectRatioValue(aspect) }}>
-                  <div className="pointer-events-none absolute inset-0 origin-top-left scale-[0.33]">
-                    <div className="h-[300%] w-[300%]">{slide.content}</div>
-                  </div>
+                  {canvas ? (
+                    <SlideMetaContext.Provider value={{ index: slideIndex, total, ids: slideIds }}>
+                      <div className="pointer-events-none absolute inset-0">
+                        <SlideCanvas {...canvas}>{slide.content}</SlideCanvas>
+                      </div>
+                    </SlideMetaContext.Provider>
+                  ) : (
+                    <div className="pointer-events-none absolute inset-0 origin-top-left scale-[0.33]">
+                      <div className="h-[300%] w-[300%]">{slide.content}</div>
+                    </div>
+                  )}
                 </div>
                 <div className="bg-white/5 px-3 py-2 font-mono text-xs text-white/70">
                   {String(slideIndex + 1).padStart(2, '0')}

@@ -1,0 +1,2 @@
+Geologica (c) The Geologica Project Authors, Literata (c) The Literata Project Authors, JetBrains Mono (c) JetBrains s.r.o.
+All three are licensed under the SIL Open Font License 1.1: https://openfontlicense.org

@@ -23,7 +23,7 @@ const presentations: PresentationMeta[] = [
     date: '2026-12-11',
     subjectId: 'ai',
     aspect: '16:9',
-    theme: 'light-gorny',
+    theme: 'borehole',
     description:
       'Лекция · Савельев Д. С. · студенческое общество исследования искусственного интеллекта · 70–75 минут',
   },

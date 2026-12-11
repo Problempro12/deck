@@ -22,6 +22,7 @@ describe('getThemeAccent', () => {
     'iron-pair': '#e0a45a',
     'state-seal': '#d8b26a',
     'light-gorny': '#104862',
+    borehole: '#d9a23b',
   }
 
   it('returns the hex for every theme', () => {

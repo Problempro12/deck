@@ -74,7 +74,7 @@ describe('getDeck', () => {
 
   it('returns the AI4Science and AI4Education lecture deck without speaker notes', () => {
     const deck = getDeck('ai4science-education')
-    expect(deck?.theme).toBe('light-gorny')
+    expect(deck?.theme).toBe('borehole')
     expect(deck?.subjectId).toBe('ai')
     expect(deck?.slides.length).toBeGreaterThanOrEqual(20)
     expect(deck?.slides[0]?.id).toBe('title')

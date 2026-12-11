@@ -96,6 +96,7 @@ export function DeckPage() {
         slides={deck.slides}
         aspect={deck.aspect}
         theme={deck.theme}
+        canvas={deck.canvas}
         index={index}
         onIndexChange={onIndexChange}
       />

@@ -8,6 +8,7 @@ export type DeckThemeId =
   | 'iron-pair'
   | 'state-seal'
   | 'light-gorny'
+  | 'borehole'
 
 export type DeckTheme = {
   id: DeckThemeId
@@ -111,6 +112,16 @@ export const DECK_THEMES: Record<DeckThemeId, DeckTheme> = {
     title: 'text-[#102536]',
     body: 'text-[#3d5363]',
     stageChrome: 'bg-[#e8eef3] text-[#102536]',
+  },
+  borehole: {
+    id: 'borehole',
+    label: 'Borehole',
+    accent: '#d9a23b',
+    shell: 'bg-[#eef1f0] text-[#0f1a21]',
+    eyebrow: 'text-[#104862]',
+    title: 'text-[#0f1a21]',
+    body: 'text-[#4a5b62]',
+    stageChrome: 'bg-[#0b1319] text-[#eaf0ee]',
   },
 }
 
