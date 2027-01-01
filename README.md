@@ -1,8 +1,14 @@
+<div align="center">
+
 # Deck
 
-Каталог и полноэкранный плеер HTML-презентаций для вуза.
+**Каталог и полноэкранный плеер презентаций для проектора**
 
-Сайт: [https://deck.kpit.pw](https://deck.kpit.pw)
+[Сайт ↗](https://deck.kpit.pw)
+
+<img src="assets/deck.webp" alt="Главная страница Deck" width="100%" />
+
+</div>
 
 ## Возможности
 
@@ -16,9 +22,7 @@
 
 ## Стек
 
-- React 19, TypeScript, Vite
-- Tailwind CSS
-- Vitest
+React 19 · TypeScript · Vite · Tailwind CSS · Vitest
 
 ## Запуск
 
